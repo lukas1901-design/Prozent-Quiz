@@ -152,7 +152,7 @@ const IMG={
 /* ---------- Fragensätze ----------
    a = angezeigte Lösung, n = richtige Zahl, ok = weitere akzeptierte Schreibweisen (klein, ohne Leer-/Satzzeichen), has = Wortteil(e), die reichen, o = Antwortmöglichkeiten */
 const SETS=[
-{name:'Satz 1 – Klassiker',q:[
+{name:'Runde 1',q:[
 {p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Apfel','Birne','Karotte','Kirsche'],a:'Karotte',x:'Apfel, Birne und Kirsche sind Obst – die Karotte ist Gemüse.'},
 {p:85,q:'Welche Zahl kommt als Nächstes?<b class="big">2 · 4 · 8 · 16 · ?</b>',a:'32',n:32,ok:['zweiunddreißig'],x:'Jede Zahl wird verdoppelt: 16 × 2 = 32.'},
 {p:80,q:'Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele Schafe hat er noch?',a:'9',n:9,ok:['neun'],x:'„Alle bis auf 9“ heißt: Genau 9 bleiben übrig.'},
@@ -173,7 +173,7 @@ const SETS=[
 {p:5,q:'Ein Mann zeigt auf ein Foto und sagt: „Geschwister habe ich keine. Aber der Vater dieses Mannes ist der Sohn meines Vaters.“ Wen zeigt das Foto?',a:'Seinen Sohn',has:'sohn',x:'„Der Sohn meines Vaters“ ist – ohne Geschwister – er selbst. Er ist also der Vater des Mannes auf dem Foto.'},
 {p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 11 · 21 · 1211 · 111221 · ?</b>',a:'312211',n:312211,ok:['312211'],x:'Jede Zahl beschreibt die vorige, wenn man sie vorliest: „drei Einsen, zwei Zweien, eine Eins“ = 31 22 11.'}
 ]},
-{name:'Satz 2 – Neue Runde',q:[
+{name:'Runde 2',q:[
 {p:90,q:'Welche Zahl ist die größte?',o:['0,5','0,45','0,405','0,05'],a:'0,5',x:'0,5 ist dasselbe wie 0,500 – und damit größer als 0,450, 0,405 und 0,050. Mehr Ziffern heißt nicht größer.'},
 {p:85,q:'Was ist schwerer: ein Kilo Federn oder ein Kilo Eisen?',o:['Die Federn','Das Eisen','Beides gleich schwer'],a:'Beides gleich schwer',x:'Ein Kilo ist ein Kilo – egal, woraus es besteht.'},
 {p:80,q:'Welcher Pfeil kommt als Nächstes?',svg:IMG.pfeile,o:['↓','←','↙','↑'],a:'↓',x:'Der Pfeil dreht sich jedes Mal um ein Achtel im Uhrzeigersinn: oben, rechts oben, rechts, rechts unten – dann unten.'},
@@ -231,7 +231,7 @@ function figs(cells,trs,odd){const mx=Math.max(...cells.map(c=>c[0]))+1,my=Math.
 
 const OK_NEIN=['keine','kein','keins','null','garnicht','nirgends','nirgendwo','nichts'];
 SETS.push(
-{name:'Satz 3',q:[
+{name:'Runde 3',q:[
 {p:90,q:'Welche Zahl passt nicht in die Reihe?',o:['2','4','6','9','10'],a:'9',x:'Alle anderen Zahlen sind gerade – nur die 9 ist ungerade.'},
 {p:85,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],[5,8],[2,3,5]]),a:'13',n:13,ok:['dreizehn'],x:'2 + 3 = 5 und 3 + 5 = 8 – oben steht also 5 + 8 = 13.'},
 {p:80,q:'Wenn heute Freitag ist – welcher Tag war vorgestern?',a:'Mittwoch',ok:['mittwoch','mi'],x:'Gestern war Donnerstag, vorgestern Mittwoch.'},
@@ -252,7 +252,7 @@ SETS.push(
 {p:5,q:'Eine Uhr schlägt um 6 Uhr sechsmal. Vom ersten bis zum letzten Schlag vergehen 5 Sekunden. Wie lange dauert es um 12 Uhr?',a:'11 Sekunden',n:11,ok:['elf','elfsekunden'],x:'Bei 6 Schlägen gibt es 5 Pausen à 1 Sekunde. Bei 12 Schlägen sind es 11 Pausen – also 11 Sekunden.'},
 {p:1,q:'Ein Mädchen hat genauso viele Brüder wie Schwestern. Ihr Bruder hat doppelt so viele Schwestern wie Brüder. Wie viele Kinder sind es?',a:'7',n:7,ok:['sieben'],x:'4 Mädchen und 3 Jungen: Jedes Mädchen hat 3 Schwestern und 3 Brüder. Jeder Junge hat 4 Schwestern und 2 Brüder.'}
 ]},
-{name:'Satz 4',q:[
+{name:'Runde 4',q:[
 {p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Tulpe','Rose','Eiche','Nelke'],a:'Eiche',x:'Tulpe, Rose und Nelke sind Blumen – die Eiche ist ein Baum.'},
 {p:85,q:'Welcher Pfeil kommt als Nächstes?',svg:arrows([0,90,180,270]),o:['↑','→','↓','←'],a:'↑',x:'Der Pfeil dreht sich jedes Mal um eine Vierteldrehung im Uhrzeigersinn: oben, rechts, unten, links – dann wieder oben.'},
 {p:80,q:'Wie viele Beine haben 3 Hühner und 2 Kühe zusammen?',a:'14',n:14,ok:['vierzehn'],x:'3 × 2 Beine + 2 × 4 Beine = 6 + 8 = 14.'},
@@ -273,7 +273,7 @@ SETS.push(
 {p:5,q:'Wie viele Quadrate siehst du insgesamt?',svg:gridWH(4,3),a:'20',n:20,ok:['zwanzig'],x:'12 kleine, 6 aus 2 × 2 und 2 aus 3 × 3 Feldern: 12 + 6 + 2 = 20.'},
 {p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">61 · 52 · 63 · 94 · 46 · ?</b>',a:'18',n:18,ok:['achtzehn'],x:'Das sind die Quadratzahlen 16, 25, 36, 49, 64 – rückwärts geschrieben. Als Nächstes kommt 81, rückwärts 18.'}
 ]},
-{name:'Satz 5',q:[
+{name:'Runde 5',q:[
 {p:90,q:'Ein Mensch hat an 2 Händen 10 Finger. Wie viele Finger sind an 10 Händen?',a:'50',n:50,ok:['fünfzig'],x:'Jede Hand hat 5 Finger: 10 × 5 = 50.'},
 {p:85,q:'Ein Ei braucht 5 Minuten, bis es gekocht ist. Wie lange brauchen 3 Eier, die gleichzeitig im selben Topf kochen?',a:'5 Minuten',n:5,ok:['fünf','fünfminuten'],x:'Die Eier kochen gleichzeitig – es bleibt bei 5 Minuten.'},
 {p:80,q:'Welche Form kommt als Nächstes?',svg:polySeq([6,5,4,'?']),o:['Dreieck','Kreis','Achteck','Quadrat'],a:'Dreieck',x:'Jede Form hat eine Ecke weniger: 6, 5, 4 – dann 3 Ecken.'},
@@ -294,7 +294,7 @@ SETS.push(
 {p:5,q:'Wie oft am Tag zeigt eine Digitaluhr (00:00 bis 23:59) eine Uhrzeit, bei der alle vier Ziffern gleich sind?',a:'3-mal',n:3,ok:['drei','dreimal'],x:'Nur 00:00, 11:11 und 22:22 – 33:33 gibt es nicht.'},
 {p:1,q:'Anderthalb Hühner legen in anderthalb Tagen anderthalb Eier. Wie viele Eier legt ein Huhn an einem Tag?',a:'Zwei Drittel',ok:['23','zweidrittel','2drittel','067','066','0667','0666'],x:'Anderthalb Hühner legen pro Tag 1 Ei. Ein Huhn schafft also ⅔ Ei pro Tag.'}
 ]},
-{name:'Satz 6',q:[
+{name:'Runde 6',q:[
 {p:90,q:'Wie viele Buchstaben hat das Wort ALPHABET?',a:'8',n:8,ok:['acht'],x:'A-L-P-H-A-B-E-T: 8 Buchstaben.'},
 {p:85,q:'Welcher Tag kommt als Nächstes?<b class="big">Montag · Mittwoch · Freitag · ?</b>',a:'Sonntag',ok:['sonntag','so'],x:'Immer ein Tag wird übersprungen: Montag, Mittwoch, Freitag – dann Sonntag.'},
 {p:80,q:'Ein Hemd kostet 40 €. Es wird um 25 % reduziert. Was kostet es jetzt?',a:'30 €',n:30,ok:['dreißig'],x:'25 % sind ein Viertel: 40 € : 4 = 10 € weniger, also 30 €.'},
@@ -315,7 +315,7 @@ SETS.push(
 {p:5,q:'Du siehst eine Uhr ohne Zahlen im Spiegel. Wie spät ist es wirklich?',svg:clock(9,15),a:'2:45 Uhr',ok:['245','245uhr','1445','1445uhr','viertelvordrei','dreivierteldrei','dreiviertel3'],x:'Im Spiegel ist links und rechts vertauscht: Der lange Zeiger zeigt in Wirklichkeit auf die 9 (45 Minuten), der kurze steht kurz vor der 3. Es ist 2:45 Uhr.'},
 {p:1,q:'Wie oft am Tag (in 24 Stunden) stehen der große und der kleine Zeiger einer Uhr genau übereinander?',a:'22-mal',n:22,ok:['zweiundzwanzig'],x:'Nicht 24-mal: In 12 Stunden überholt der große Zeiger den kleinen nur 11-mal (zwischen 11 und 1 Uhr nur einmal, um 12). In 24 Stunden also 22-mal.'}
 ]},
-{name:'Satz 7',q:[
+{name:'Runde 7',q:[
 {p:90,q:'Welche Zahl ist die kleinste?',o:['1/2','1/3','1/4','1/5'],a:'1/5',x:'Je mehr Teile, desto kleiner jedes Teil: Ein Fünftel ist das kleinste.'},
 {p:85,q:'Wie viele Dreiecke siehst du insgesamt?',svg:triK(1),a:'3',n:3,ok:['drei'],x:'Zwei kleine Dreiecke und das große: 3.'},
 {p:80,q:'Der kleine Zeiger steht zwischen der 3 und der 4, der große genau auf der 6. Wie spät ist es?',a:'3:30 Uhr',ok:['330','330uhr','1530','1530uhr','halbvier','halb4','halbvieruhr'],x:'Großer Zeiger auf der 6 = halb. Kleiner Zeiger zwischen 3 und 4 = halb vier, also 3:30 oder 15:30 Uhr.'},
@@ -336,7 +336,7 @@ SETS.push(
 {p:5,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(2,2),a:'9',n:9,ok:['neun'],x:'4 kleine Quadrate, 4 Rechtecke aus je zwei Feldern und das große: 4 + 4 + 1 = 9.'},
 {p:1,q:'Was haben diese vier Wörter gemeinsam?<b class="big">Rentner · Uhu · Otto · Anna</b>',a:'Man kann sie vorwärts und rückwärts lesen',has:['rückwärts','rueckwaerts','palindrom','vonhinten','andersherum','umgedreht','beiderichtungen','beidenrichtungen'],x:'Es sind Palindrome: Vorwärts und rückwärts gelesen ergeben sie dasselbe Wort.'}
 ]},
-{name:'Satz 8',q:[
+{name:'Runde 8',q:[
 {p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Montag','Dienstag','Juli','Freitag'],a:'Juli',x:'Montag, Dienstag und Freitag sind Wochentage – Juli ist ein Monat.'},
 {p:85,q:'Wie viele Ecken hat ein Würfel?',a:'8',n:8,ok:['acht'],x:'Oben 4 und unten 4 Ecken: 8.'},
 {p:80,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],['',''],[4,1,6]]),a:'12',n:12,ok:['zwölf'],x:'Mittlere Reihe: 4 + 1 = 5 und 1 + 6 = 7. Oben: 5 + 7 = 12.'},
@@ -357,7 +357,7 @@ SETS.push(
 {p:5,q:'Wie groß ist der kleinere Winkel zwischen den beiden Zeigern?',svg:clock(3,30),a:'75°',n:75,ok:['fünfundsiebzig'],x:'Der große Zeiger steht auf der 6 (180°). Der kleine steht nicht auf der 3, sondern genau zwischen 3 und 4 (105°). 180° − 105° = 75°.'},
 {p:1,q:'Welches ist die kleinste Zahl, die sich durch alle Zahlen von 1 bis 10 ohne Rest teilen lässt?',a:'2520',n:2520,x:'2520 = 8 × 9 × 5 × 7. Kleiner geht es nicht, denn 8, 9, 5 und 7 müssen alle darin stecken.'}
 ]},
-{name:'Satz 9',q:[
+{name:'Runde 9',q:[
 {p:90,q:'Was ist mehr?',o:['Ein Dutzend','Zehn','Beides gleich'],a:'Ein Dutzend',x:'Ein Dutzend sind 12 – mehr als 10.'},
 {p:85,q:'Das linke Zahnrad dreht sich im Uhrzeigersinn. In welche Richtung dreht sich das rechte?',svg:gears(3),o:['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Gar nicht'],a:'Im Uhrzeigersinn',x:'Das mittlere dreht andersherum, das dritte wieder wie das erste.'},
 {p:80,q:'Wie viele Nullen hat eine Million?',a:'6',n:6,ok:['sechs'],x:'1 Million = 1.000.000 – sechs Nullen.'},
@@ -378,7 +378,7 @@ SETS.push(
 {p:5,q:'Wie viele Zahlen von 1 bis 100 enthalten mindestens eine 7?',a:'19',n:19,ok:['neunzehn'],x:'10 Zahlen mit 7 hinten (7, 17 … 97) und 10 mit 7 vorne (70 bis 79). Die 77 ist doppelt dabei: 10 + 10 − 1 = 19.'},
 {p:1,q:'Welcher Buchstabe kommt als Nächstes?<b class="big">M · V · E · M · J · S · U · ?</b>',a:'N',ok:['n','neptun'],x:'Die Planeten in der Reihenfolge von der Sonne aus: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus – Neptun.'}
 ]},
-{name:'Satz 10',q:[
+{name:'Runde 10',q:[
 {p:90,q:'Welches Tier passt nicht in die Reihe?',o:['Hund','Katze','Adler','Pferd'],a:'Adler',x:'Hund, Katze und Pferd sind Säugetiere – der Adler ist ein Vogel.'},
 {p:85,q:'Wie viele Tage hat ein Schaltjahr?',a:'366',n:366,x:'Ein normales Jahr hat 365 Tage – im Schaltjahr kommt der 29. Februar dazu.'},
 {p:80,q:'Ein ganz normaler Spielwürfel. Wie viele Augen liegen auf der Unterseite?',svg:die(1,2,3),a:'6',n:6,ok:['sechs'],x:'Gegenüberliegende Seiten ergeben immer 7. Oben ist die 1, also unten die 6.'},
@@ -494,7 +494,7 @@ function lobbyView(){
   <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
   <div class="card"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
-  <label for="qset" style="margin-top:22px">Fragensatz</label><select id="qset">${SETS.map((x,k)=>`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  <label for="qset" style="margin-top:22px">Runde</label><select id="qset">${SETS.map((x,k)=>`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
   <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
