@@ -195,6 +195,211 @@ const SETS=[
 {p:1,q:'Was haben diese vier Wörter gemeinsam?<b class="big">Hijacker · Defekt · Stuhl · Tuvalu</b>',a:'Drei aufeinanderfolgende Buchstaben des Alphabets',has:['alphabet','abc','aufeinander','reihenfolge','hintereinander','nacheinander'],x:'In jedem Wort stehen drei Buchstaben in Alphabet-Reihenfolge: HIJacker, DEFekt, STUhl, TUValu.'}
 ]}
 ];
+/* ---------- weitere Bild-Bausteine (für Satz 3–10) ---------- */
+function gridWH(w,h){const s=Math.min(200/w,200/h),x0=(240-w*s)/2,y0=(240-h*s)/2;let o='';
+  for(let k=0;k<=w;k++)o+=`<line x1="${f1(x0+k*s)}" y1="${f1(y0)}" x2="${f1(x0+k*s)}" y2="${f1(y0+h*s)}" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`;
+  for(let k=0;k<=h;k++)o+=`<line x1="${f1(x0)}" y1="${f1(y0+k*s)}" x2="${f1(x0+w*s)}" y2="${f1(y0+k*s)}" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`;
+  return svg(240,240,`Gitter aus ${w} mal ${h} Feldern`,o)}
+function triK(k){let o=`<polygon points="150,12 12,195 288,195" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;
+  for(let i=1;i<=k;i++){const x=12+276*i/(k+1);o+=`<line x1="150" y1="12" x2="${f1(x)}" y2="195" stroke="#fff" stroke-width="5"/>`}
+  return svg(300,210,`Großes Dreieck, von der Spitze gehen ${k} Linien zur Grundseite`,o)}
+function pyramid(rows){const bw=74,bh=46,n=rows.length,W0=n*bw+20,H0=n*bh+20;let o='';
+  rows.forEach((r,y)=>r.forEach((v,x)=>{const px=(W0-r.length*bw)/2+x*bw,py=10+y*bh,q=v==='?';
+    o+=`<rect x="${px+3}" y="${py+3}" width="${bw-6}" height="${bh-6}" rx="6" fill="${q?'none':F1}" stroke="${q?SUN:W}" stroke-width="3"${q?' stroke-dasharray="7 5"':''}/><text x="${px+bw/2}" y="${py+bh/2+9}" text-anchor="middle" font-size="26" font-weight="900" fill="${q?SUN:W}">${v}</text>`}));
+  return svg(W0,H0,'Zahlenpyramide aus Steinen',o)}
+function scales(pairs){const n=pairs.length,ox=k=>140+k*280;let o='';
+  pairs.forEach(([L,R],k)=>{const c=ox(k),hw=a=>Math.max(38,a.length*15+12),it=(arr,cx)=>arr.map((t,i)=>shp(t,cx+(i-(arr.length-1)/2)*30,82,12,3)).join('');
+    o+=`<line x1="${c}" y1="150" x2="${c}" y2="48" stroke="${W}" stroke-width="5"/><line x1="${c-32}" y1="152" x2="${c+32}" y2="152" stroke="${W}" stroke-width="6" stroke-linecap="round"/><line x1="${c-80}" y1="48" x2="${c+80}" y2="48" stroke="${W}" stroke-width="5" stroke-linecap="round"/><circle cx="${c}" cy="48" r="7" fill="${SUN}"/>`;
+    [[-1,L],[1,R]].forEach(([d,arr])=>{const x=c+d*80,h=hw(arr);o+=`<line x1="${x}" y1="48" x2="${x-h+6}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${x}" y1="48" x2="${x+h-6}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${x-h}" y1="98" x2="${x+h}" y2="98" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`+it(arr,x)})});
+  return svg(n*280,170,'Waagen im Gleichgewicht',o)}
+const DIG={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'};
+function matches(tok){let x=20,o='';tok.forEach(t=>{if(DIG[t]){o+=digit(DIG[t],x,25);x+=80}else{const c=x+22;
+  if(t==='+')o+=stick(c-20,75,c+20,75)+stick(c,55,c,95);if(t==='-')o+=stick(c-20,75,c+20,75);if(t==='=')o+=stick(c-22,62,c+22,62)+stick(c-22,88,c+22,88);x+=70}});
+  return svg(x+10,150,'Streichhölzer: '+tok.join(' '),o)}
+function gears(n){const o=Array.from({length:n},(_,k)=>gear(70+k*80,95,33,10)).join('');
+  return svg(n*80+60,150,`${n} Zahnräder in einer Reihe, das linke dreht im Uhrzeigersinn`,`<defs><marker id="ahg${n}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SUN}"/></marker></defs>`+o+`<path d="M38,36 A40,26 0 0 1 102,36" fill="none" stroke="${SUN}" stroke-width="5" marker-end="url(#ahg${n})"/>`)}
+function numTri(data){return svg(480,175,'Drei Dreiecke mit Zahlen an den Ecken und in der Mitte',data.map(([t,l,r,c],k)=>{const cx=85+k*155,v=[[cx,22],[cx-58,150],[cx+58,150]];
+   return `<polygon points="${v.map(p=>p.join(',')).join(' ')}" fill="${F1}" stroke="${W}" stroke-width="4" stroke-linejoin="round"/><text x="${cx}" y="118" text-anchor="middle" font-size="30" font-weight="900" fill="${c==='?'?SUN:SUN}">${c}</text>`+
+   [t,l,r].map((n,i)=>`<circle cx="${v[i][0]}" cy="${v[i][1]}" r="18" fill="${NAVY}" stroke="${n==='?'?SUN:W}" stroke-width="3"/><text x="${v[i][0]}" y="${v[i][1]+8}" text-anchor="middle" font-size="22" font-weight="900" fill="${n==='?'?SUN:W}">${n}</text>`).join('')}).join(''))}
+function dotGrid(R){let s='';for(let y=0;y<3;y++)for(let x=0;x<3;x++){const n=R[y][x],x0=x*100,y0=y*100;s+=`<rect x="${x0+4}" y="${y0+4}" width="92" height="92" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;
+   s+=n?PIPS[n].map(([u,v])=>`<circle cx="${f1(x0+14+u*72)}" cy="${f1(y0+14+v*72)}" r="9" fill="${W}"/>`).join(''):qbox(x0+50,y0+50,30)}return svg(300,300,'Raster mit Punkten, ein Feld fehlt',s)}
+function latin(R){let s='';for(let y=0;y<3;y++)for(let x=0;x<3;x++){s+=`<rect x="${x*90+2}" y="${y*90+2}" width="86" height="86" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;const t=R[y][x];s+=t==='?'?qbox(x*90+45,y*90+45,28):shp(t,x*90+45,y*90+45,24)}return svg(270,270,'Raster mit Formen, ein Feld fehlt',s)}
+function arrows(A){return svg(A.length*90+100,100,'Pfeile, die sich drehen, der letzte fehlt',A.map((a,k)=>`<rect x="${k*90+12}" y="12" width="76" height="76" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M0,-30 L18,-8 L7,-8 L7,30 L-7,30 L-7,-8 L-18,-8 Z" fill="${W}" transform="translate(${k*90+50} 50) rotate(${a})"/>`).join('')+qbox(A.length*90+50,50,38))}
+function polySeq(S){return svg(S.length*100,110,'Formenfolge, die letzte fehlt',S.map((n,k)=>n==='?'?qbox(50+k*100,55,38):`<polygon points="${poly(50+k*100,n===3?62:57,n===3?44:43,n,n===4?Math.PI/4:0)}" fill="${F1}" stroke="${W}" stroke-width="4" stroke-linejoin="round"/>`).join(''))}
+function figs(cells,trs,odd){const mx=Math.max(...cells.map(c=>c[0]))+1,my=Math.max(...cells.map(c=>c[1]))+1,s=22;
+  return svg(450,175,'Vier Figuren A bis D',trs.map((tr,k)=>{const cx=60+k*110;return `<g transform="translate(${cx} 72) ${tr} translate(${-mx*s/2} ${-my*s/2})">${cells.map(([x,y])=>`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="${F1}" stroke="${W}" stroke-width="3"/>`).join('')}</g><text x="${cx}" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="${SUN}">${'ABCD'[k]}</text>`}).join(''))}
+
+const OK_NEIN=['keine','kein','keins','null','garnicht','nirgends','nirgendwo','nichts'];
+SETS.push(
+{name:'Satz 3',q:[
+{p:90,q:'Welche Zahl passt nicht in die Reihe?',o:['2','4','6','9','10'],a:'9',x:'Alle anderen Zahlen sind gerade – nur die 9 ist ungerade.'},
+{p:85,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],[5,8],[2,3,5]]),a:'13',n:13,ok:['dreizehn'],x:'2 + 3 = 5 und 3 + 5 = 8 – oben steht also 5 + 8 = 13.'},
+{p:80,q:'Wenn heute Freitag ist – welcher Tag war vorgestern?',a:'Mittwoch',ok:['mittwoch','mi'],x:'Gestern war Donnerstag, vorgestern Mittwoch.'},
+{p:75,q:'Welche Zahl kommt als Nächstes?<b class="big">5 · 10 · 20 · 40 · ?</b>',a:'80',n:80,ok:['achtzig'],x:'Jede Zahl wird verdoppelt: 40 × 2 = 80.'},
+{p:70,q:'Was hat Zähne, kann aber nicht beißen?',a:'Ein Kamm',has:['kamm','säge','saege','zahnrad','reißverschluss','reissverschluss','briefmarke','rechen','harke','gabel'],x:'Ein Kamm – auch Säge, Zahnrad oder Reißverschluss gelten.'},
+{p:65,q:'Wie viele Quadrate siehst du insgesamt?',svg:gridWH(2,2),a:'5',n:5,ok:['fünf'],x:'4 kleine Quadrate und das große drumherum: 4 + 1 = 5.'},
+{p:60,q:'Bei einem Wettlauf überholst du den Zweiten. Auf welchem Platz bist du jetzt?',a:'Zweiter',n:2,ok:['zweiter','zweite','zwei','platzzwei','zweiterplatz'],x:'Du nimmst seinen Platz ein – also bist du Zweiter, nicht Erster.'},
+{p:55,q:'Welches Tier versteckt sich in diesen Buchstaben?<b class="big">T · A · Z · K · E</b>',a:'Katze',ok:['katze','diekatze'],x:'Richtig sortiert ergeben die Buchstaben KATZE.'},
+{p:50,q:'Wie viel ist das?<b class="big">3 + 3 × 3 = ?</b>',a:'12',n:12,ok:['zwölf'],x:'Punkt vor Strich: Erst 3 × 3 = 9, dann 3 + 9 = 12.'},
+{p:45,q:'Beide Waagen sind im Gleichgewicht. Wie viele Kreise wiegen so viel wie ein Dreieck?',svg:scales([[['C','C','C'],['S']],[['S','C'],['T']]]),a:'4',n:4,ok:['vier'],x:'Ein Quadrat wiegt so viel wie 3 Kreise. Dreieck = Quadrat + Kreis = 3 + 1 = 4 Kreise.'},
+{p:40,q:'Welches Wort passt hinter alle drei Wörter?<b class="big">FEUER · WASSER · HAND</b>',a:'Werk oder Ball',has:['werk','ball'],x:'Feuerwerk, Wasserwerk, Handwerk – oder auch Feuerball, Wasserball, Handball.'},
+{p:35,q:'Welche Zahl kommt als Nächstes?<b class="big">7 · 10 · 8 · 11 · 9 · ?</b>',a:'12',n:12,ok:['zwölf'],x:'Abwechselnd +3 und −2: 7, 10, 8, 11, 9 – dann 9 + 3 = 12.'},
+{p:30,q:'Ein Baumstamm wird in 5 Stücke zersägt. Jeder Schnitt dauert 2 Minuten. Wie lange dauert das Sägen insgesamt?',a:'8 Minuten',n:8,ok:['acht','achtminuten'],x:'Für 5 Stücke braucht man nur 4 Schnitte: 4 × 2 = 8 Minuten.'},
+{p:25,q:'Ein ganz normaler Spielwürfel. Wie viele Augen liegen auf der Unterseite?',svg:die(4,1,2),a:'3',n:3,ok:['drei'],x:'Gegenüberliegende Seiten ergeben immer 7. Oben ist die 4, also unten die 3.'},
+{p:20,q:'Was kommt einmal in jeder Minute vor, zweimal in jedem Moment, aber nie in tausend Jahren?',a:'Der Buchstabe M',ok:['m','buchstabem','dasm','derbuchstabem'],x:'Minute hat ein M, Moment hat zwei M – „tausend Jahre“ hat keins.'},
+{p:15,q:'Ein Buch hat die Seiten 1 bis 100. Wie viele Ziffern werden für alle Seitenzahlen zusammen gedruckt?',a:'192',n:192,x:'Seiten 1–9: 9 Ziffern, Seiten 10–99: 90 × 2 = 180 Ziffern, Seite 100: 3 Ziffern. Zusammen 192.'},
+{p:10,q:'Du siehst eine Uhr ohne Zahlen im Spiegel. Wie spät ist es wirklich?',svg:clock(4,0),a:'8 Uhr',n:8,ok:['acht','achtuhr','20','20uhr','2000'],x:'Der Spiegel vertauscht links und rechts. Der kurze Zeiger steht im Spiegel auf der 4 – in Wirklichkeit also auf der 8.'},
+{p:5,q:'Eine Uhr schlägt um 6 Uhr sechsmal. Vom ersten bis zum letzten Schlag vergehen 5 Sekunden. Wie lange dauert es um 12 Uhr?',a:'11 Sekunden',n:11,ok:['elf','elfsekunden'],x:'Bei 6 Schlägen gibt es 5 Pausen à 1 Sekunde. Bei 12 Schlägen sind es 11 Pausen – also 11 Sekunden.'},
+{p:1,q:'Ein Mädchen hat genauso viele Brüder wie Schwestern. Ihr Bruder hat doppelt so viele Schwestern wie Brüder. Wie viele Kinder sind es?',a:'7',n:7,ok:['sieben'],x:'4 Mädchen und 3 Jungen: Jedes Mädchen hat 3 Schwestern und 3 Brüder. Jeder Junge hat 4 Schwestern und 2 Brüder.'}
+]},
+{name:'Satz 4',q:[
+{p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Tulpe','Rose','Eiche','Nelke'],a:'Eiche',x:'Tulpe, Rose und Nelke sind Blumen – die Eiche ist ein Baum.'},
+{p:85,q:'Welcher Pfeil kommt als Nächstes?',svg:arrows([0,90,180,270]),o:['↑','→','↓','←'],a:'↑',x:'Der Pfeil dreht sich jedes Mal um eine Vierteldrehung im Uhrzeigersinn: oben, rechts, unten, links – dann wieder oben.'},
+{p:80,q:'Wie viele Beine haben 3 Hühner und 2 Kühe zusammen?',a:'14',n:14,ok:['vierzehn'],x:'3 × 2 Beine + 2 × 4 Beine = 6 + 8 = 14.'},
+{p:75,q:'Was wird immer nasser, je mehr es trocknet?',a:'Ein Handtuch',has:['tuch','schwamm'],x:'Ein Handtuch – je mehr es abtrocknet, desto nasser wird es.'},
+{p:70,q:'Welche Zahl kommt als Nächstes?<b class="big">64 · 32 · 16 · 8 · ?</b>',a:'4',n:4,ok:['vier'],x:'Jede Zahl wird halbiert: 8 : 2 = 4.'},
+{p:65,q:'Wenn vorgestern Samstag war – welcher Tag ist morgen?',a:'Dienstag',ok:['dienstag','di'],x:'Vorgestern Samstag, gestern Sonntag, heute Montag – morgen ist Dienstag.'},
+{p:60,q:'Welche Form gehört in das leere Feld?',svg:latin(['STC','CST','TC?']),o:['Kreis','Quadrat','Dreieck','Stern'],a:'Quadrat',x:'In jeder Zeile und jeder Spalte kommt jede Form genau einmal vor. Unten rechts fehlt das Quadrat.'},
+{p:55,q:'Lies das Wort LAGER rückwärts. Welches Möbelstück entsteht?',a:'Regal',ok:['regal','dasregal'],x:'L-A-G-E-R rückwärts gelesen ergibt R-E-G-A-L.'},
+{p:50,q:'Wie viele Kanten hat ein Würfel?',a:'12',n:12,ok:['zwölf'],x:'Oben 4, unten 4 und 4 senkrechte Kanten: 12.'},
+{p:45,q:'Der Tag nach übermorgen ist Sonntag. Welcher Tag ist heute?',a:'Donnerstag',ok:['donnerstag','do'],x:'Der Tag nach übermorgen ist Sonntag – übermorgen ist also Samstag, morgen Freitag, heute Donnerstag.'},
+{p:40,q:'Welches Wort passt hinter alle drei Wörter?<b class="big">REGEN · SCHNEE · WASSER</b>',a:'Fall',has:['fall','menge'],x:'Regenfall, Schneefall, Wasserfall.'},
+{p:35,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(4,1),a:'10',n:10,ok:['zehn'],x:'4 einzelne Felder, 3 aus je zwei, 2 aus je drei und 1 aus allen vier: 4 + 3 + 2 + 1 = 10.'},
+{p:30,q:'Ein Zaun ist 10 Meter lang. Jeden Meter steht ein Pfosten – auch an beiden Enden. Wie viele Pfosten sind es?',a:'11',n:11,ok:['elf'],x:'10 Abschnitte brauchen 11 Pfosten – einer mehr als Abschnitte.'},
+{p:25,q:'Was gehört dir, wird aber von anderen viel häufiger benutzt als von dir?',a:'Dein Name',has:['name'],x:'Dein Name – andere sagen ihn viel öfter als du selbst.'},
+{p:20,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['5','+','7','=','2']),a:'9 − 7 = 2',ok:['972'],x:'Das senkrechte Hölzchen vom Plus wandert an die 5 (rechts oben) – aus der 5 wird eine 9, aus dem Plus ein Minus: 9 − 7 = 2.'},
+{p:15,q:'Wie oft kann man 10 von 100 abziehen?',a:'Einmal',n:1,ok:['einmal','eins','1mal'],x:'Nur einmal – danach ziehst du 10 von 90 ab, nicht mehr von 100.'},
+{p:10,q:'Wie oft kommt die Ziffer 9 vor, wenn man alle Zahlen von 1 bis 100 aufschreibt?',a:'20-mal',n:20,ok:['zwanzig'],x:'10-mal als Einerstelle (9, 19 … 99) und 10-mal als Zehnerstelle (90 bis 99). Die 99 zählt doppelt.'},
+{p:5,q:'Wie viele Quadrate siehst du insgesamt?',svg:gridWH(4,3),a:'20',n:20,ok:['zwanzig'],x:'12 kleine, 6 aus 2 × 2 und 2 aus 3 × 3 Feldern: 12 + 6 + 2 = 20.'},
+{p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">61 · 52 · 63 · 94 · 46 · ?</b>',a:'18',n:18,ok:['achtzehn'],x:'Das sind die Quadratzahlen 16, 25, 36, 49, 64 – rückwärts geschrieben. Als Nächstes kommt 81, rückwärts 18.'}
+]},
+{name:'Satz 5',q:[
+{p:90,q:'Ein Mensch hat an 2 Händen 10 Finger. Wie viele Finger sind an 10 Händen?',a:'50',n:50,ok:['fünfzig'],x:'Jede Hand hat 5 Finger: 10 × 5 = 50.'},
+{p:85,q:'Ein Ei braucht 5 Minuten, bis es gekocht ist. Wie lange brauchen 3 Eier, die gleichzeitig im selben Topf kochen?',a:'5 Minuten',n:5,ok:['fünf','fünfminuten'],x:'Die Eier kochen gleichzeitig – es bleibt bei 5 Minuten.'},
+{p:80,q:'Welche Form kommt als Nächstes?',svg:polySeq([6,5,4,'?']),o:['Dreieck','Kreis','Achteck','Quadrat'],a:'Dreieck',x:'Jede Form hat eine Ecke weniger: 6, 5, 4 – dann 3 Ecken.'},
+{p:75,q:'Wie viel sind 20 % von 50?',a:'10',n:10,ok:['zehn'],x:'20 % sind ein Fünftel: 50 : 5 = 10.'},
+{p:70,q:'Welches Wort passt nicht in die Reihe?',o:['Hammer','Säge','Zange','Nagel'],a:'Nagel',x:'Hammer, Säge und Zange sind Werkzeuge – der Nagel wird mit Werkzeug bearbeitet.'},
+{p:65,q:'Wie viele Punkte gehören in das leere Feld?',svg:dotGrid([[1,2,3],[2,3,4],[3,4,0]]),a:'5',n:5,ok:['fünf'],x:'Nach rechts und nach unten kommt jeweils ein Punkt dazu: 3, 4 – dann 5.'},
+{p:60,q:'Welche Zahl kommt als Nächstes?<b class="big">3 · 9 · 27 · 81 · ?</b>',a:'243',n:243,x:'Jede Zahl wird mit 3 malgenommen: 81 × 3 = 243.'},
+{p:55,q:'Welches Wort ergibt rückwärts gelesen LEBEN?',a:'Nebel',ok:['nebel','dernebel'],x:'N-E-B-E-L rückwärts gelesen ergibt L-E-B-E-N.'},
+{p:50,q:'Ich bin eine Zahl. Nimmst du mich mal 3 und zählst 3 dazu, kommt 30 heraus. Welche Zahl bin ich?',a:'9',n:9,ok:['neun'],x:'Rückwärts gerechnet: 30 − 3 = 27, 27 : 3 = 9.'},
+{p:45,q:'In einem Raum mit 4 Ecken sitzt in jeder Ecke eine Katze. Jeder Katze gegenüber sitzen 3 Katzen. Wie viele Katzen sind im Raum?',a:'4',n:4,ok:['vier'],x:'Es sind nur die 4 Katzen aus den Ecken – jede sieht die 3 anderen.'},
+{p:40,q:'Ein ganz normaler Spielwürfel. Wie viele Augen sind auf den drei Seiten, die du nicht siehst, zusammen?',svg:die(6,2,4),a:'9',n:9,ok:['neun'],x:'Ein Würfel hat insgesamt 21 Augen. Sichtbar sind 6 + 2 + 4 = 12 – also bleiben 9.'},
+{p:35,q:'Ich habe Städte, aber keine Häuser. Wälder, aber keine Bäume. Wasser, aber keine Fische. Was bin ich?',a:'Eine Landkarte',has:['karte','atlas','globus','plan'],x:'Eine Landkarte zeigt Städte, Wälder und Wasser – aber nichts davon ist echt.'},
+{p:30,q:'Eine Familie hat 4 Töchter. Jede Tochter hat einen Bruder. Wie viele Kinder hat die Familie?',a:'5',n:5,ok:['fünf'],x:'Alle 4 Töchter haben denselben Bruder: 4 + 1 = 5 Kinder.'},
+{p:25,q:'Ein Seil hat zwei Enden. Du schneidest es zweimal durch. Wie viele Enden gibt es jetzt?',a:'6',n:6,ok:['sechs'],x:'Zwei Schnitte ergeben 3 Seilstücke – jedes hat 2 Enden: 3 × 2 = 6.'},
+{p:20,q:'Das linke Zahnrad dreht sich im Uhrzeigersinn. In welche Richtung dreht sich das rechte?',svg:gears(5),o:['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Gar nicht'],a:'Im Uhrzeigersinn',x:'Jedes Zahnrad dreht andersherum als sein Nachbar. Bei 5 Zahnrädern dreht das fünfte wieder wie das erste.'},
+{p:15,q:'Bei einem Wettlauf überholst du den Letzten. Auf welchem Platz bist du jetzt?',a:'Das geht gar nicht',has:['unmöglich','gehtnicht','nichtmöglich','kannmannicht','garnicht','keinem','keine'],x:'Den Letzten kann man nicht überholen – hinter ihm ist ja niemand.'},
+{p:10,q:'Wie viele Dreiecke siehst du insgesamt?',svg:triK(3),a:'10',n:10,ok:['zehn'],x:'Auf der Grundseite liegen 5 Punkte. Je zwei davon bilden mit der Spitze ein Dreieck: 4 + 3 + 2 + 1 = 10.'},
+{p:5,q:'Wie oft am Tag zeigt eine Digitaluhr (00:00 bis 23:59) eine Uhrzeit, bei der alle vier Ziffern gleich sind?',a:'3-mal',n:3,ok:['drei','dreimal'],x:'Nur 00:00, 11:11 und 22:22 – 33:33 gibt es nicht.'},
+{p:1,q:'Anderthalb Hühner legen in anderthalb Tagen anderthalb Eier. Wie viele Eier legt ein Huhn an einem Tag?',a:'Zwei Drittel',ok:['23','zweidrittel','2drittel','067','066','0667','0666'],x:'Anderthalb Hühner legen pro Tag 1 Ei. Ein Huhn schafft also ⅔ Ei pro Tag.'}
+]},
+{name:'Satz 6',q:[
+{p:90,q:'Wie viele Buchstaben hat das Wort ALPHABET?',a:'8',n:8,ok:['acht'],x:'A-L-P-H-A-B-E-T: 8 Buchstaben.'},
+{p:85,q:'Welcher Tag kommt als Nächstes?<b class="big">Montag · Mittwoch · Freitag · ?</b>',a:'Sonntag',ok:['sonntag','so'],x:'Immer ein Tag wird übersprungen: Montag, Mittwoch, Freitag – dann Sonntag.'},
+{p:80,q:'Ein Hemd kostet 40 €. Es wird um 25 % reduziert. Was kostet es jetzt?',a:'30 €',n:30,ok:['dreißig'],x:'25 % sind ein Viertel: 40 € : 4 = 10 € weniger, also 30 €.'},
+{p:75,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],['',''],['','',''],[1,2,3,4]]),a:'20',n:20,ok:['zwanzig'],x:'Zweite Reihe: 3, 5, 7. Dritte Reihe: 8, 12. Oben: 8 + 12 = 20.'},
+{p:70,q:'Wie oft kommt der Buchstabe E im Wort KAFFEETASSE vor?',a:'3-mal',n:3,ok:['drei','dreimal'],x:'KAFF-E-E-TASS-E: dreimal.'},
+{p:65,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 2 · 4 · 7 · 11 · ?</b>',a:'16',n:16,ok:['sechzehn'],x:'Die Abstände wachsen um 1: +1, +2, +3, +4 – dann +5. 11 + 5 = 16.'},
+{p:60,q:'Ein Hahn legt ein Ei genau auf die Spitze eines Dachs. Auf welche Seite rollt es?',a:'Gar keine – Hähne legen keine Eier',has:['keine','kein','hahn','garnicht','nirgend','nicht'],x:'Hähne legen keine Eier.'},
+{p:55,q:'Welche Form gehört in das leere Feld?',svg:latin(['CS?','TCS','STC']),o:['Kreis','Quadrat','Dreieck','Stern'],a:'Dreieck',x:'In jeder Zeile und jeder Spalte kommt jede Form genau einmal vor. Oben rechts fehlt das Dreieck.'},
+{p:50,q:'Wie viele Sekunden hat eine Stunde?',a:'3600',n:3600,x:'60 Minuten × 60 Sekunden = 3600 Sekunden.'},
+{p:45,q:'Ein Vater und sein Sohn haben einen Unfall. Der Sohn kommt ins Krankenhaus. Die Person, die operieren soll, sagt: „Ich kann ihn nicht operieren – er ist mein Sohn!“ Wer ist diese Person?',a:'Seine Mutter',has:['mutter','mama','mami'],x:'Die Chirurgin ist seine Mutter.'},
+{p:40,q:'Was wiegt mehr?',o:['Ein Liter Wasser','Ein Liter Eis','Beide gleich viel'],a:'Ein Liter Wasser',x:'Eis ist leichter als Wasser – darum schwimmt es. Ein Liter Eis wiegt nur etwa 920 Gramm.'},
+{p:35,q:'Beide Waagen sind im Gleichgewicht. Wie viele Kreise wiegen so viel wie ein Dreieck?',svg:scales([[['T','T'],['S']],[['S'],['C','C','C','C']]]),a:'2',n:2,ok:['zwei'],x:'Ein Quadrat wiegt so viel wie 4 Kreise. Zwei Dreiecke wiegen so viel wie ein Quadrat – ein Dreieck also wie 2 Kreise.'},
+{p:30,q:'Wie viele Monate haben weniger als 31 Tage?',a:'5',n:5,ok:['fünf'],x:'Februar, April, Juni, September und November.'},
+{p:25,q:'Wie viel Erde ist in einem Loch, das 2 Meter tief, 1 Meter breit und 1 Meter lang ist?',a:'Keine',n:0,ok:OK_NEIN,x:'In einem Loch ist keine Erde – sonst wäre es kein Loch.'},
+{p:20,q:'Teile 30 durch ein Halb und zähle 10 dazu. Was kommt heraus?',a:'70',n:70,ok:['siebzig'],x:'Durch ein Halb teilen heißt verdoppeln: 30 : ½ = 60. Plus 10 = 70.'},
+{p:15,q:'Wie viele Quadrate siehst du insgesamt?',svg:gridWH(4,2),a:'11',n:11,ok:['elf'],x:'8 kleine Quadrate und 3 aus je 2 × 2 Feldern: 8 + 3 = 11.'},
+{p:10,q:'Bei einem Turnier spielen 8 Mannschaften im K.-o.-System. Wie viele Spiele gibt es bis zum Sieger?',a:'7',n:7,ok:['sieben'],x:'In jedem Spiel scheidet genau eine Mannschaft aus. 7 müssen raus – also 7 Spiele.'},
+{p:5,q:'Du siehst eine Uhr ohne Zahlen im Spiegel. Wie spät ist es wirklich?',svg:clock(9,15),a:'2:45 Uhr',ok:['245','245uhr','1445','1445uhr','viertelvordrei','dreivierteldrei','dreiviertel3'],x:'Im Spiegel ist links und rechts vertauscht: Der lange Zeiger zeigt in Wirklichkeit auf die 9 (45 Minuten), der kurze steht kurz vor der 3. Es ist 2:45 Uhr.'},
+{p:1,q:'Wie oft am Tag (in 24 Stunden) stehen der große und der kleine Zeiger einer Uhr genau übereinander?',a:'22-mal',n:22,ok:['zweiundzwanzig'],x:'Nicht 24-mal: In 12 Stunden überholt der große Zeiger den kleinen nur 11-mal (zwischen 11 und 1 Uhr nur einmal, um 12). In 24 Stunden also 22-mal.'}
+]},
+{name:'Satz 7',q:[
+{p:90,q:'Welche Zahl ist die kleinste?',o:['1/2','1/3','1/4','1/5'],a:'1/5',x:'Je mehr Teile, desto kleiner jedes Teil: Ein Fünftel ist das kleinste.'},
+{p:85,q:'Wie viele Dreiecke siehst du insgesamt?',svg:triK(1),a:'3',n:3,ok:['drei'],x:'Zwei kleine Dreiecke und das große: 3.'},
+{p:80,q:'Der kleine Zeiger steht zwischen der 3 und der 4, der große genau auf der 6. Wie spät ist es?',a:'3:30 Uhr',ok:['330','330uhr','1530','1530uhr','halbvier','halb4','halbvieruhr'],x:'Großer Zeiger auf der 6 = halb. Kleiner Zeiger zwischen 3 und 4 = halb vier, also 3:30 oder 15:30 Uhr.'},
+{p:75,q:'In einem Korb liegen 10 Äpfel. Du nimmst 3 heraus. Wie viele Äpfel hast du?',a:'3',n:3,ok:['drei'],x:'Du hast die 3, die du herausgenommen hast.'},
+{p:70,q:'Welche Zahl kommt als Nächstes?<b class="big">0 · 1 · 3 · 6 · 10 · ?</b>',a:'15',n:15,ok:['fünfzehn'],x:'Es wird immer eins mehr dazugezählt: +1, +2, +3, +4 – dann +5.'},
+{p:65,q:'Wie oft kommt der Buchstabe R im Wort ERDBEERE vor?',a:'2-mal',n:2,ok:['zwei','zweimal'],x:'E-R-DBEE-R-E: zweimal.'},
+{p:60,q:'Welche Zahl fehlt im letzten Dreieck?',svg:numTri([[2,3,4,24],[1,5,2,10],[3,3,'?',18]]),a:'2',n:2,ok:['zwei'],x:'Die Zahl in der Mitte ist das Produkt der Ecken: 2 × 3 × 4 = 24, 1 × 5 × 2 = 10, also 3 × 3 × 2 = 18.'},
+{p:55,q:'Wie viele Minuten sind zweieinhalb Stunden?',a:'150',n:150,x:'2 × 60 + 30 = 150 Minuten.'},
+{p:50,q:'Was ist größer?',o:['2³ (2 hoch 3)','3² (3 hoch 2)','Beide gleich'],a:'3² (3 hoch 2)',x:'2³ = 2 × 2 × 2 = 8, aber 3² = 3 × 3 = 9.'},
+{p:45,q:'Je mehr man davon wegnimmt, desto größer wird es. Was ist es?',a:'Ein Loch',has:['loch','graben','grube'],x:'Ein Loch wird größer, je mehr man wegnimmt.'},
+{p:40,q:'Wie viele Punkte gehören in das leere Feld?',svg:dotGrid([[1,2,3],[3,1,4],[2,4,0]]),a:'6',n:6,ok:['sechs'],x:'In jeder Zeile ist das dritte Feld die Summe der ersten beiden: 1 + 2 = 3, 3 + 1 = 4, 2 + 4 = 6.'},
+{p:35,q:'Lisa ist 4 Jahre alt, ihr Bruder ist doppelt so alt. Wie alt ist der Bruder, wenn Lisa 10 ist?',a:'14',n:14,ok:['vierzehn'],x:'Der Bruder ist 8, also 4 Jahre älter. Wenn Lisa 10 ist, ist er 14 – nicht 20.'},
+{p:30,q:'Ein Elektrozug fährt nach Norden. Der Wind weht nach Süden. In welche Richtung zieht der Rauch?',a:'Gar keine – ein Elektrozug macht keinen Rauch',has:['kein','garnicht','nirgend','elektro','nicht'],x:'Ein Elektrozug hat keinen Rauch.'},
+{p:25,q:'Du bekommst 3 Tabletten und sollst alle halbe Stunde eine nehmen. Wie lange reichen sie?',a:'1 Stunde',n:1,ok:['eine','einestunde','60','60min','60minuten','1h','1std'],x:'Eine sofort, eine nach 30 Minuten, eine nach 60 Minuten – nach einer Stunde sind alle weg.'},
+{p:20,q:'Welche Zahl passt nicht in die Reihe?',o:['11','13','17','21','23'],a:'21',x:'Alle anderen sind Primzahlen. 21 lässt sich teilen: 3 × 7.'},
+{p:15,q:'Ein ganz normaler Spielwürfel. Wie viele Augen sind auf den drei Seiten, die du nicht siehst, zusammen?',svg:die(3,5,6),a:'7',n:7,ok:['sieben'],x:'Ein Würfel hat insgesamt 21 Augen. Sichtbar sind 3 + 5 + 6 = 14 – also bleiben 7.'},
+{p:10,q:'Welche Zahl kommt als Nächstes?<b class="big">31 · 28 · 31 · 30 · 31 · ?</b>',a:'30',n:30,ok:['dreißig'],x:'Das sind die Tage der Monate: Januar 31, Februar 28, März 31, April 30, Mai 31 – Juni hat 30.'},
+{p:5,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(2,2),a:'9',n:9,ok:['neun'],x:'4 kleine Quadrate, 4 Rechtecke aus je zwei Feldern und das große: 4 + 4 + 1 = 9.'},
+{p:1,q:'Was haben diese vier Wörter gemeinsam?<b class="big">Rentner · Uhu · Otto · Anna</b>',a:'Man kann sie vorwärts und rückwärts lesen',has:['rückwärts','rueckwaerts','palindrom','vonhinten','andersherum','umgedreht','beiderichtungen','beidenrichtungen'],x:'Es sind Palindrome: Vorwärts und rückwärts gelesen ergeben sie dasselbe Wort.'}
+]},
+{name:'Satz 8',q:[
+{p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Montag','Dienstag','Juli','Freitag'],a:'Juli',x:'Montag, Dienstag und Freitag sind Wochentage – Juli ist ein Monat.'},
+{p:85,q:'Wie viele Ecken hat ein Würfel?',a:'8',n:8,ok:['acht'],x:'Oben 4 und unten 4 Ecken: 8.'},
+{p:80,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],['',''],[4,1,6]]),a:'12',n:12,ok:['zwölf'],x:'Mittlere Reihe: 4 + 1 = 5 und 1 + 6 = 7. Oben: 5 + 7 = 12.'},
+{p:75,q:'Welcher Monat kommt als Nächstes?<b class="big">Januar · April · Juli · ?</b>',a:'Oktober',ok:['oktober','okt'],x:'Immer 3 Monate weiter: Januar, April, Juli – dann Oktober.'},
+{p:70,q:'Ein Glas ist halb voll. Du trinkst die Hälfte davon. Wie voll ist das Glas jetzt?',a:'Ein Viertel',ok:['14','einviertel','viertel','025','25','einviertelvoll','viertelvoll'],x:'Die Hälfte von einem halben Glas ist ein Viertel.'},
+{p:65,q:'Wie viel ist das?<b class="big">10 − 2 × 3 + 1 = ?</b>',a:'5',n:5,ok:['fünf'],x:'Punkt vor Strich: 2 × 3 = 6. Dann 10 − 6 + 1 = 5.'},
+{p:60,q:'Wie viele Nullen hat eine Milliarde?',a:'9',n:9,ok:['neun'],x:'1 Milliarde = 1.000.000.000 – neun Nullen.'},
+{p:55,q:'Welche Zahl kommt als Nächstes?<b class="big">4 · 6 · 9 · 13 · 18 · ?</b>',a:'24',n:24,ok:['vierundzwanzig'],x:'Die Abstände wachsen um 1: +2, +3, +4, +5 – dann +6. 18 + 6 = 24.'},
+{p:50,q:'Wie viele Eier kann man auf nüchternen, leeren Magen essen?',a:'Eins',n:1,ok:['eins','eines','ein','einei'],x:'Nur eins – danach ist der Magen nicht mehr leer.'},
+{p:45,q:'Welcher Pfeil kommt als Nächstes?',svg:arrows([0,135,270,45]),o:['↓','↑','←','↘'],a:'↓',x:'Der Pfeil dreht sich jedes Mal um drei Achtel im Uhrzeigersinn (135°): oben, rechts unten, links, rechts oben – dann unten.'},
+{p:40,q:'Welche Form passt nicht in die Reihe?',o:['Würfel','Kugel','Kreis','Pyramide'],a:'Kreis',x:'Würfel, Kugel und Pyramide sind Körper. Der Kreis ist flach.'},
+{p:35,q:'5 Personen treffen sich. Jede gibt jeder anderen genau einmal die Hand. Wie viele Händedrücke gibt es?',a:'10',n:10,ok:['zehn'],x:'Die erste gibt 4 die Hand, die zweite noch 3 neuen, dann 2, dann 1: 4 + 3 + 2 + 1 = 10.'},
+{p:30,q:'Beide Waagen sind im Gleichgewicht. Wie viele Kreise wiegen so viel wie ein Dreieck?',svg:scales([[['S','S'],['T']],[['T','C'],['S','S','S']]]),a:'2',n:2,ok:['zwei'],x:'Ein Dreieck wiegt so viel wie 2 Quadrate. Rechts: 2 Quadrate + Kreis = 3 Quadrate – ein Kreis wiegt also so viel wie ein Quadrat. Ein Dreieck = 2 Kreise.'},
+{p:25,q:'Ein leerer Bus fährt los. An der 1. Haltestelle steigen 5 Leute ein. An der 2. steigen 2 aus und 4 ein. An der 3. steigen 3 aus. An wie vielen Haltestellen hat der Bus gehalten?',a:'3',n:3,ok:['drei'],x:'Gefragt war nach den Haltestellen, nicht nach den Fahrgästen: 3.'},
+{p:20,q:'Welche Zahl passt nicht in die Reihe?',o:['9','16','25','30','36'],a:'30',x:'9, 16, 25 und 36 sind Quadratzahlen (3², 4², 5², 6²) – 30 nicht.'},
+{p:15,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['3','+','3','=','8']),a:'3 + 5 = 8',ok:['358','538'],x:'In einer der beiden 3en wandert das Hölzchen rechts oben nach links oben – aus der 3 wird eine 5: 3 + 5 = 8.'},
+{p:10,q:'Opa ist 70 Jahre alt, sein Enkel 10. In wie vielen Jahren ist Opa genau dreimal so alt wie sein Enkel?',a:'In 20 Jahren',n:20,ok:['zwanzig'],x:'In 20 Jahren ist Opa 90 und der Enkel 30 – genau dreimal so alt.'},
+{p:5,q:'Wie groß ist der kleinere Winkel zwischen den beiden Zeigern?',svg:clock(3,30),a:'75°',n:75,ok:['fünfundsiebzig'],x:'Der große Zeiger steht auf der 6 (180°). Der kleine steht nicht auf der 3, sondern genau zwischen 3 und 4 (105°). 180° − 105° = 75°.'},
+{p:1,q:'Welches ist die kleinste Zahl, die sich durch alle Zahlen von 1 bis 10 ohne Rest teilen lässt?',a:'2520',n:2520,x:'2520 = 8 × 9 × 5 × 7. Kleiner geht es nicht, denn 8, 9, 5 und 7 müssen alle darin stecken.'}
+]},
+{name:'Satz 9',q:[
+{p:90,q:'Was ist mehr?',o:['Ein Dutzend','Zehn','Beides gleich'],a:'Ein Dutzend',x:'Ein Dutzend sind 12 – mehr als 10.'},
+{p:85,q:'Das linke Zahnrad dreht sich im Uhrzeigersinn. In welche Richtung dreht sich das rechte?',svg:gears(3),o:['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Gar nicht'],a:'Im Uhrzeigersinn',x:'Das mittlere dreht andersherum, das dritte wieder wie das erste.'},
+{p:80,q:'Wie viele Nullen hat eine Million?',a:'6',n:6,ok:['sechs'],x:'1 Million = 1.000.000 – sechs Nullen.'},
+{p:75,q:'Heute ist Dienstag. Welcher Tag ist in 3 Wochen und 2 Tagen?',a:'Donnerstag',ok:['donnerstag','do'],x:'Nach genau 3 Wochen ist wieder Dienstag – 2 Tage später Donnerstag.'},
+{p:70,q:'Welches Wort passt hinter alle drei Wörter?<b class="big">HAUS · AUTO · FAHRRAD</b>',a:'Schlüssel',has:['schlüssel','schluessel'],x:'Hausschlüssel, Autoschlüssel, Fahrradschlüssel.'},
+{p:65,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 2 · 6 · 24 · ?</b>',a:'120',n:120,x:'Es wird nacheinander mit 2, 3, 4 und dann 5 malgenommen: 24 × 5 = 120.'},
+{p:60,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl fehlt unten in der Mitte?',svg:pyramid([[19],['',''],[3,'?',6]]),a:'5',n:5,ok:['fünf'],x:'Die Mitte zählt doppelt: oben = 3 + 2 × Mitte + 6. Also 19 = 9 + 2 × Mitte, die Mitte ist 5.'},
+{p:55,q:'Wie viel Prozent einer Stunde sind 15 Minuten?',a:'25 %',n:25,ok:['fünfundzwanzig'],x:'15 Minuten sind eine Viertelstunde – ein Viertel sind 25 %.'},
+{p:50,q:'Welche Zahl ergibt mit sich selbst malgenommen dasselbe wie mit sich selbst zusammengezählt?',a:'2',n:2,ok:['zwei','0','null'],x:'2 × 2 = 4 und 2 + 2 = 4. (Auch die 0 klappt: 0 × 0 = 0 + 0.)'},
+{p:45,q:'Wenn „nicht nicht ja“ ja bedeutet – was bedeutet „nicht nicht nicht ja“?',a:'Nein',ok:['nein'],x:'Zwei „nicht“ heben sich auf, das dritte dreht das Ja um: nein.'},
+{p:40,q:'Wie viele Monate haben 31 Tage?',a:'7',n:7,ok:['sieben'],x:'Januar, März, Mai, Juli, August, Oktober und Dezember.'},
+{p:35,q:'Wie groß ist der kleinere Winkel zwischen den beiden Zeigern?',svg:clock(4,0),a:'120°',n:120,x:'Zwischen zwei Stunden-Strichen liegen 30°. Von der 12 bis zur 4 sind es 4 × 30° = 120°.'},
+{p:30,q:'Welcher Buchstabe kommt im Alphabet direkt nach dem Buchstaben, der direkt vor dem M steht?',a:'M',ok:['m'],x:'Vor dem M steht das L – und nach dem L kommt wieder das M.'},
+{p:25,q:'Ein Mann baut ein Haus mit vier Wänden. Alle Fenster zeigen nach Süden. Ein Bär kommt vorbei. Welche Farbe hat der Bär?',a:'Weiß',has:['weiß','weiss','eisbär','eisbaer'],x:'Wenn alle Fenster nach Süden zeigen, steht das Haus am Nordpol – dort leben Eisbären.'},
+{p:20,q:'Wie viele Quadrate siehst du insgesamt?',svg:gridWH(5,4),a:'40',n:40,ok:['vierzig'],x:'20 kleine, 12 aus 2 × 2, 6 aus 3 × 3 und 2 aus 4 × 4 Feldern: 20 + 12 + 6 + 2 = 40.'},
+{p:15,q:'Auf einem Parkplatz stehen Autos und Motorräder – zusammen 10 Fahrzeuge mit 32 Rädern. Wie viele Autos sind es?',a:'6',n:6,ok:['sechs'],x:'Hätten alle 2 Räder, wären es 20. Die 12 zusätzlichen Räder gehören zu Autos – je 2 mehr: 12 : 2 = 6 Autos (24 + 8 = 32).'},
+{p:10,q:'Welche Zahl fehlt im letzten Dreieck?',svg:numTri([[1,2,3,9],[2,2,4,16],[3,1,'?',20]]),a:'5',n:5,ok:['fünf'],x:'Die beiden oberen Ecken zusammengezählt, mal die rechte Ecke: (1 + 2) × 3 = 9, (2 + 2) × 4 = 16, also (3 + 1) × 5 = 20.'},
+{p:5,q:'Wie viele Zahlen von 1 bis 100 enthalten mindestens eine 7?',a:'19',n:19,ok:['neunzehn'],x:'10 Zahlen mit 7 hinten (7, 17 … 97) und 10 mit 7 vorne (70 bis 79). Die 77 ist doppelt dabei: 10 + 10 − 1 = 19.'},
+{p:1,q:'Welcher Buchstabe kommt als Nächstes?<b class="big">M · V · E · M · J · S · U · ?</b>',a:'N',ok:['n','neptun'],x:'Die Planeten in der Reihenfolge von der Sonne aus: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus – Neptun.'}
+]},
+{name:'Satz 10',q:[
+{p:90,q:'Welches Tier passt nicht in die Reihe?',o:['Hund','Katze','Adler','Pferd'],a:'Adler',x:'Hund, Katze und Pferd sind Säugetiere – der Adler ist ein Vogel.'},
+{p:85,q:'Wie viele Tage hat ein Schaltjahr?',a:'366',n:366,x:'Ein normales Jahr hat 365 Tage – im Schaltjahr kommt der 29. Februar dazu.'},
+{p:80,q:'Ein ganz normaler Spielwürfel. Wie viele Augen liegen auf der Unterseite?',svg:die(1,2,3),a:'6',n:6,ok:['sechs'],x:'Gegenüberliegende Seiten ergeben immer 7. Oben ist die 1, also unten die 6.'},
+{p:75,q:'Wie viel ist ein Halb plus ein Viertel?',a:'Drei Viertel',ok:['34','dreiviertel','075','3viertel'],x:'Ein Halb sind zwei Viertel. Zwei Viertel plus ein Viertel sind drei Viertel.'},
+{p:70,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 1 · 2 · 3 · 5 · 8 · ?</b>',a:'13',n:13,ok:['dreizehn'],x:'Jede Zahl ist die Summe der beiden davor: 5 + 8 = 13.'},
+{p:65,q:'Drei Figuren sind dieselbe, nur gedreht. Welche ist anders?',svg:figs([[0,0],[1,0],[0,1],[1,1],[0,2]],['rotate(0)','scale(-1 1)','rotate(90)','rotate(180)']),o:['A','B','C','D'],a:'B',x:'B ist gespiegelt. Egal wie man sie dreht, sie passt nie genau auf die anderen.'},
+{p:60,q:'Welche Stadt versteckt sich in diesen Buchstaben?<b class="big">D · L · E · F · I · E · B · L · E</b>',a:'Bielefeld',ok:['bielefeld'],x:'Richtig sortiert ergeben die Buchstaben BIELEFELD – die gibt es also doch!'},
+{p:55,q:'Welche Zahl ist das in römischen Zahlen?<b class="big">XIV</b>',a:'14',n:14,ok:['vierzehn'],x:'X = 10, IV = 4 (eins vor fünf): 10 + 4 = 14.'},
+{p:50,q:'Beide Waagen sind im Gleichgewicht. Wie viele Kreise wiegen so viel wie ein Quadrat?',svg:scales([[['S'],['T','T']],[['T'],['C','C','C']]]),a:'6',n:6,ok:['sechs'],x:'Ein Dreieck wiegt so viel wie 3 Kreise. Ein Quadrat wiegt so viel wie 2 Dreiecke – also wie 6 Kreise.'},
+{p:45,q:'Welches Land versteckt sich in diesen Buchstaben?<b class="big">N · E · F · K · R · A · R · H · I · C</b>',a:'Frankreich',ok:['frankreich'],x:'Richtig sortiert ergeben die Buchstaben FRANKREICH.'},
+{p:40,q:'Welches Wort wird in jedem Wörterbuch falsch geschrieben?',a:'„falsch“',has:['falsch'],x:'Das Wort „falsch“ – es wird immer f-a-l-s-c-h geschrieben.'},
+{p:35,q:'Wie viele Dreiecke siehst du insgesamt?',svg:triK(4),a:'15',n:15,ok:['fünfzehn'],x:'Auf der Grundseite liegen 6 Punkte. Je zwei davon bilden mit der Spitze ein Dreieck: 5 + 4 + 3 + 2 + 1 = 15.'},
+{p:30,q:'Ein Preis steigt um 10 % und fällt danach wieder um 10 %. Wie ist der Preis jetzt?',o:['Höher als vorher','Niedriger als vorher','Genau gleich'],a:'Niedriger als vorher',x:'Aus 100 € werden 110 €. 10 % davon sind 11 € – übrig bleiben 99 €.'},
+{p:25,q:'Zwei Väter und zwei Söhne gehen angeln. Jeder fängt genau einen Fisch, zusammen sind es aber nur drei Fische. Wie viele Personen waren angeln?',a:'3',n:3,ok:['drei'],x:'Großvater, Vater und Sohn: Der Vater ist gleichzeitig Vater und Sohn.'},
+{p:20,q:'Welche Zahl kommt als Nächstes?<b class="big">2 · 5 · 11 · 23 · ?</b>',a:'47',n:47,ok:['siebenundvierzig'],x:'Immer mal 2 plus 1: 23 × 2 + 1 = 47.'},
+{p:15,q:'Welcher Buchstabe steckt in jedem der sieben Wochentage?',a:'T',ok:['t'],x:'MonTag, DiensTag, MitTwoch, DonnersTag, FreiTag, SamsTag, SonnTag – nur das T steckt überall drin.'},
+{p:10,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(3,2),a:'18',n:18,ok:['achtzehn'],x:'Waagerecht gibt es 6 mögliche Breiten-Abschnitte, senkrecht 3 Höhen-Abschnitte: 6 × 3 = 18.'},
+{p:5,q:'Ein Frosch sitzt unten in einem 10 Meter tiefen Brunnen. Tagsüber klettert er 3 Meter hoch, nachts rutscht er 2 Meter ab. An welchem Tag ist er draußen?',a:'Am 8. Tag',n:8,ok:['acht','achten','achtertag'],x:'Nach 7 Tagen und Nächten ist er bei 7 Metern. Am 8. Tag klettert er auf 10 Meter – und ist draußen, bevor er abrutschen kann.'},
+{p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 4 · 27 · 256 · ?</b>',a:'3125',n:3125,x:'Jede Zahl hoch sich selbst: 1¹, 2², 3³, 4⁴ – dann 5⁵ = 3125.'}
+]}
+);
 let Q=SETS[0].q;
 const TOP='prozentquiz-lk7/v3/',HK='pq-host-v3',PK='pq-player-v2';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
