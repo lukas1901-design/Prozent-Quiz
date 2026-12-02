@@ -94,29 +94,108 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700}details ul{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+/* ---------- Zeichen-Helfer für Bildrätsel ---------- */
+const W='#fff',SUN='#ffd84d',F1='rgba(255,255,255,.1)',NAVY='#0b1f80';
+const svg=(w,h,lab,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab}" font-family="Archivo,system-ui,sans-serif">${inner}</svg>`;
+const f1=x=>x.toFixed(1);
+const poly=(cx,cy,r,n,rot=0)=>Array.from({length:n},(_,k)=>{const a=rot+k*2*Math.PI/n;return f1(cx+r*Math.sin(a))+','+f1(cy-r*Math.cos(a))}).join(' ');
+const shp=(t,cx,cy,r,sw=4)=>t==='C'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${F1}" stroke="${W}" stroke-width="${sw}"/>`
+  :t==='S'?`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="${F1}" stroke="${W}" stroke-width="${sw}"/>`
+  :`<polygon points="${poly(cx,cy+r*.18,r*1.2,3)}" fill="${F1}" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const qbox=(cx,cy,r)=>`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="8" fill="none" stroke="${SUN}" stroke-width="3" stroke-dasharray="8 6"/><text x="${cx}" y="${f1(cy+r*.42)}" text-anchor="middle" font-size="${f1(r*1.2)}" font-weight="900" fill="${SUN}">?</text>`;
+const PIPS={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.25],[.75,.25],[.25,.5],[.75,.5],[.25,.75],[.75,.75]]};
+function die(t,l,r){
+  const face=(o,a,b,fill,n)=>{const P=(u,v)=>[o[0]+u*(a[0]-o[0])+v*(b[0]-o[0]),o[1]+u*(a[1]-o[1])+v*(b[1]-o[1])];
+    return `<polygon points="${[P(0,0),P(1,0),P(1,1),P(0,1)].map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${fill}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>`+
+      PIPS[n].map(([u,v])=>{const p=P(u,v);return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="9" fill="${NAVY}"/>`}).join('')};
+  return svg(300,240,`Würfel: oben ${t}, links ${l}, rechts ${r} Augen`,face([150,20],[240,70],[60,70],'#fff',t)+face([60,70],[150,120],[60,170],'#dfe6ff',l)+face([150,120],[240,70],[150,220],'#b8c5f4',r))}
+function grid(n){let s='';const a=20,b=220,st=(b-a)/n;for(let k=0;k<=n;k++){const p=f1(a+k*st);s+=`<line x1="${a}" y1="${p}" x2="${b}" y2="${p}" stroke="${W}" stroke-width="4" stroke-linecap="round"/><line x1="${p}" y1="${a}" x2="${p}" y2="${b}" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`}
+  return svg(240,240,`Gitter aus ${n} mal ${n} Feldern`,s)}
+const SEG={a:[5,0,45,0],b:[50,5,50,45],c:[50,55,50,95],d:[5,100,45,100],e:[0,55,0,95],f:[0,5,0,45],g:[5,50,45,50]};
+const stick=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f3dcae" stroke-width="8" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="6" fill="#ff5b4a"/>`;
+const digit=(segs,x,y)=>[...segs].map(k=>{const s=SEG[k];return stick(x+s[0],y+s[1],x+s[2],y+s[3])}).join('');
+function clock(h,m){let s=`<circle cx="120" cy="120" r="102" fill="${F1}" stroke="${W}" stroke-width="5"/>`;
+  for(let k=0;k<12;k++){const a=k*Math.PI/6,r1=k%3?84:72;s+=`<line x1="${f1(120+r1*Math.sin(a))}" y1="${f1(120-r1*Math.cos(a))}" x2="${f1(120+94*Math.sin(a))}" y2="${f1(120-94*Math.cos(a))}" stroke="${W}" stroke-width="${k%3?3:6}" stroke-linecap="round"/>`}
+  const ha=(h%12+m/60)*Math.PI/6,ma=m*Math.PI/30;
+  s+=`<line x1="120" y1="120" x2="${f1(120+52*Math.sin(ha))}" y2="${f1(120-52*Math.cos(ha))}" stroke="${SUN}" stroke-width="10" stroke-linecap="round"/><line x1="120" y1="120" x2="${f1(120+80*Math.sin(ma))}" y2="${f1(120-80*Math.cos(ma))}" stroke="${W}" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="120" r="8" fill="${W}"/>`;
+  return svg(240,240,'Uhr ohne Zahlen im Spiegel',s)}
+function gear(cx,cy,r,n){let s='';for(let k=0;k<n;k++)s+=`<rect x="${cx-6}" y="${cy-r-9}" width="12" height="13" rx="2" fill="${W}" transform="rotate(${f1(k*360/n)} ${cx} ${cy})"/>`;
+  return s+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a4bd6" stroke="${W}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="8" fill="${W}"/>`}
+function scale(ox,L,R){const it=(arr,cx)=>arr.map((t,k)=>shp(t,cx+(k-(arr.length-1)/2)*30,82,12,3)).join('');
+  return `<line x1="${ox}" y1="150" x2="${ox}" y2="48" stroke="${W}" stroke-width="5"/><line x1="${ox-32}" y1="152" x2="${ox+32}" y2="152" stroke="${W}" stroke-width="6" stroke-linecap="round"/><line x1="${ox-80}" y1="48" x2="${ox+80}" y2="48" stroke="${W}" stroke-width="5" stroke-linecap="round"/><circle cx="${ox}" cy="48" r="7" fill="${SUN}"/>`+
+  [-1,1].map(d=>{const x=ox+d*80;return `<line x1="${x}" y1="48" x2="${x-32}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${x}" y1="48" x2="${x+32}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${x-38}" y1="98" x2="${x+38}" y2="98" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`}).join('')+it(L,ox-80)+it(R,ox+80)}
+const FPENT=[[1,0],[2,0],[0,1],[1,1],[1,2]];
+const fig=(cx,cy,tr,lab)=>`<g transform="translate(${cx} ${cy}) ${tr} translate(-33 -33)">${FPENT.map(([x,y])=>`<rect x="${x*22}" y="${y*22}" width="22" height="22" fill="${F1}" stroke="${W}" stroke-width="3"/>`).join('')}</g><text x="${cx}" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="${SUN}">${lab}</text>`;
+
+/* ---------- Bilder ---------- */
 const TRI='<svg viewBox="0 0 300 210" role="img" aria-label="Großes Dreieck, von der Spitze gehen zwei Linien zur Grundseite"><polygon points="150,12 12,195 288,195" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="150" y1="12" x2="104" y2="195" stroke="#fff" stroke-width="5"/><line x1="150" y1="12" x2="196" y2="195" stroke="#fff" stroke-width="5"/></svg>';
-// a = angezeigte Lösung, n = richtige Zahl, ok = weitere akzeptierte Schreibweisen, has = Wortteil, der reicht
-const Q=[
+const IMG={
+ formen:svg(400,110,'Dreieck, Quadrat, Fünfeck, Fragezeichen',`<polygon points="${poly(50,62,44,3)}" fill="${F1}" stroke="${W}" stroke-width="4" stroke-linejoin="round"/><polygon points="${poly(150,55,46,4,Math.PI/4)}" fill="${F1}" stroke="${W}" stroke-width="4"/><polygon points="${poly(250,57,42,5)}" fill="${F1}" stroke="${W}" stroke-width="4" stroke-linejoin="round"/>${qbox(350,55,38)}`),
+ wuerfel1:die(2,1,3),
+ uhr:clock(2,0),
+ gitter3:grid(3),
+ hoelzer:svg(420,150,'Streichhölzer: 6 plus 4 gleich 4',digit('acdefg',20,25)+stick(95,75,135,75)+stick(115,55,115,95)+digit('bcfg',165,25)+stick(250,62,300,62)+stick(250,88,300,88)+digit('bcfg',345,25)),
+ latein:svg(270,270,'Raster mit Formen, ein Feld fehlt',(()=>{let s='';const R=['CST','STC','TC?'];for(let y=0;y<3;y++)for(let x=0;x<3;x++){s+=`<rect x="${x*90+2}" y="${y*90+2}" width="86" height="86" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;const t=R[y][x];s+=t==='?'?qbox(x*90+45,y*90+45,28):shp(t,x*90+45,y*90+45,24)}return s})()),
+ pfeile:svg(460,100,'Pfeile, die sich drehen, der letzte fehlt',[0,45,90,135].map((a,k)=>`<rect x="${k*90+12}" y="12" width="76" height="76" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M0,-30 L18,-8 L7,-8 L7,30 L-7,30 L-7,-8 L-18,-8 Z" fill="${W}" transform="translate(${k*90+50} 50) rotate(${a})"/>`).join('')+qbox(410,50,38)),
+ zahnrad:svg(400,150,'Vier Zahnräder in einer Reihe, das linke dreht im Uhrzeigersinn',`<defs><marker id="ahg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SUN}"/></marker></defs>`+[70,150,230,310].map(x=>gear(x,95,33,10)).join('')+`<path d="M38,36 A40,26 0 0 1 102,36" fill="none" stroke="${SUN}" stroke-width="5" marker-end="url(#ahg)"/>`),
+ dreiecke:svg(480,175,'Drei Dreiecke mit Zahlen an den Ecken und in der Mitte',[[2,3,4,9],[5,1,6,12],[7,2,'?',15]].map(([t,l,r,c],k)=>{const cx=85+k*155,v=[[cx,22],[cx-58,150],[cx+58,150]];
+   return `<polygon points="${v.map(p=>p.join(',')).join(' ')}" fill="${F1}" stroke="${W}" stroke-width="4" stroke-linejoin="round"/><text x="${cx}" y="118" text-anchor="middle" font-size="30" font-weight="900" fill="${SUN}">${c}</text>`+
+   [t,l,r].map((n,i)=>`<circle cx="${v[i][0]}" cy="${v[i][1]}" r="18" fill="${NAVY}" stroke="${n==='?'?SUN:W}" stroke-width="3"/><text x="${v[i][0]}" y="${v[i][1]+8}" text-anchor="middle" font-size="22" font-weight="900" fill="${n==='?'?SUN:W}">${n}</text>`).join('')}).join('')),
+ punkte:svg(300,300,'Raster mit Punkten, ein Feld fehlt',(()=>{let s='';const R=[[1,2,3],[2,4,6],[3,6,0]];for(let y=0;y<3;y++)for(let x=0;x<3;x++){const n=R[y][x],x0=x*100,y0=y*100;s+=`<rect x="${x0+4}" y="${y0+4}" width="92" height="92" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;
+   s+=n?PIPS[n].map(([u,v])=>`<circle cx="${f1(x0+14+u*72)}" cy="${f1(y0+14+v*72)}" r="9" fill="${W}"/>`).join(''):qbox(x0+50,y0+50,30)}return s})()),
+ waage:svg(520,170,'Zwei Waagen im Gleichgewicht',scale(120,['C','C'],['S'])+scale(400,['S','C'],['T'])),
+ wuerfel2:die(5,3,1),
+ spiegel:svg(450,175,'Vier Figuren A bis D',fig(60,72,'rotate(0)','A')+fig(170,72,'rotate(90)','B')+fig(280,72,'scale(-1 1) rotate(90)','C')+fig(390,72,'rotate(180)','D')),
+ gitter4:grid(4)
+};
+
+/* ---------- Fragensätze ----------
+   a = angezeigte Lösung, n = richtige Zahl, ok = weitere akzeptierte Schreibweisen (klein, ohne Leer-/Satzzeichen), has = Wortteil(e), die reichen, o = Antwortmöglichkeiten */
+const SETS=[
+{name:'Satz 1 – Klassiker',q:[
 {p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Apfel','Birne','Karotte','Kirsche'],a:'Karotte',x:'Apfel, Birne und Kirsche sind Obst – die Karotte ist Gemüse.'},
-{p:85,q:'Welche Zahl kommt als Nächstes?<b class="big">2 · 4 · 8 · 16 · ?</b>',a:'32',n:32,x:'Jede Zahl wird verdoppelt: 16 × 2 = 32.'},
+{p:85,q:'Welche Form kommt als Nächstes?',svg:IMG.formen,o:['Kreis','Sechseck','Quadrat','Achteck'],a:'Sechseck',x:'Jede Form hat eine Ecke mehr: 3, 4, 5 – dann 6 Ecken.'},
 {p:80,q:'Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele Schafe hat er noch?',a:'9',n:9,ok:['neun'],x:'„Alle bis auf 9“ heißt: Genau 9 bleiben übrig.'},
 {p:75,q:'Wenn gestern Montag war – welcher Tag ist übermorgen?',a:'Donnerstag',ok:['donnerstag','do'],x:'Heute ist Dienstag, morgen Mittwoch, übermorgen Donnerstag.'},
 {p:70,q:'Welches Tier versteckt sich in diesen Buchstaben?<b class="big">R · I · E · G · T</b>',a:'Tiger',ok:['tiger','dertiger'],x:'Richtig sortiert ergeben die Buchstaben TIGER.'},
 {p:65,q:'Wie viele Monate im Jahr haben 28 Tage?',a:'Alle 12',n:12,ok:['alle','allemonate','jeder','jedermonat','zwölf','allezwölf'],x:'Jeder Monat hat mindestens 28 Tage – nicht nur der Februar.'},
 {p:60,q:'Welcher Buchstabe kommt als Nächstes?<b class="big">M · D · M · D · F · S · ?</b>',a:'S',ok:['s','sonntag'],x:'Die Anfangsbuchstaben der Wochentage: Montag, Dienstag … Samstag – und dann Sonntag.'},
-{p:55,q:'Welche Zahl kommt als Nächstes?<b class="big">3 · 6 · 11 · 18 · 27 · ?</b>',a:'38',n:38,x:'Die Abstände wachsen jeweils um 2: +3, +5, +7, +9 – dann +11. 27 + 11 = 38.'},
+{p:55,q:'Ein ganz normaler Spielwürfel. Wie viele Augen liegen auf der Unterseite?',svg:IMG.wuerfel1,a:'5',n:5,ok:['fünf'],x:'Gegenüberliegende Seiten eines Würfels ergeben immer 7. Oben ist die 2, also unten die 5.'},
 {p:50,q:'Wie viele Dreiecke siehst du insgesamt?',svg:TRI,a:'6',n:6,ok:['sechs'],x:'Drei schmale Dreiecke, zwei aus je zwei nebeneinanderliegenden und das große: 3 + 2 + 1 = 6.'},
 {p:45,q:'Mias Mutter hat vier Kinder. Sie heißen Juni, Juli, August und …?',a:'Mia',ok:['mia'],x:'Das vierte Kind steht schon in der Frage: Es ist Mia selbst.'},
-{p:40,q:'Es ist jetzt 9:00 Uhr. Wie spät ist es in genau 100 Stunden?',a:'13:00 Uhr',n:13,ok:['13uhr','1300','1300uhr','einsuhr','1uhr','100'],x:'100 Stunden sind 4 Tage (96 Stunden) plus 4 Stunden. 9 + 4 = 13 Uhr.'},
+{p:40,q:'Du siehst eine Uhr ohne Zahlen im Spiegel. Wie spät ist es wirklich?',svg:IMG.uhr,a:'10 Uhr',n:10,ok:['zehn','zehnuhr','22','22uhr','2200'],x:'Der Spiegel vertauscht links und rechts. Der kurze Zeiger steht im Spiegel auf der 2 – in Wirklichkeit also auf der 10.'},
 {p:35,q:'Ein Schläger und ein Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Wie viel kostet der Ball?',a:'5 Cent',n:5,ok:['005','005€','005euro','fünfcent'],x:'Ball 0,05 € + Schläger 1,05 € = 1,10 €. Würde der Ball 10 Cent kosten, wäre der Schläger nur 90 Cent teurer.'},
-{p:30,q:'5 Maschinen brauchen 5 Minuten für 5 Teile. Wie lange brauchen 100 Maschinen für 100 Teile?',a:'5 Minuten',n:5,ok:['fünfminuten'],x:'Jede Maschine braucht 5 Minuten für ein Teil – egal, wie viele Maschinen gleichzeitig laufen.'},
+{p:30,q:'Wie viele Quadrate siehst du insgesamt?',svg:IMG.gitter3,a:'14',n:14,ok:['vierzehn'],x:'9 kleine Quadrate, 4 mittlere aus je 2 × 2 Feldern und das große: 9 + 4 + 1 = 14.'},
 {p:25,q:'Ein Seerosenteppich verdoppelt jeden Tag seine Fläche. Nach 48 Tagen ist der ganze See bedeckt. Nach wie vielen Tagen war der See zur Hälfte bedeckt?',a:'Nach 47 Tagen',n:47,x:'Am letzten Tag verdoppelt sich die Fläche von halb auf ganz – also war der See einen Tag vorher halb bedeckt.'},
 {p:20,q:'Welcher Buchstabe kommt als Nächstes?<b class="big">E · Z · D · V · F · S · S · A · ?</b>',a:'N',ok:['n','neun'],x:'Eins, Zwei, Drei, Vier, Fünf, Sechs, Sieben, Acht – Neun.'},
-{p:15,q:'Welche Zahl gehört an die Stelle des Fragezeichens?<b class="big">8 = 2 · 88 = 4 · 69 = 2 · 1000 = 3 · 600 = ?</b>',a:'3',n:3,ok:['drei'],x:'Gezählt werden die geschlossenen Kreise in den Ziffern: Die 6 hat einen, jede 0 einen – also 3.'},
+{p:15,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:IMG.hoelzer,a:'0 + 4 = 4',ok:['044','844'],x:'Das mittlere Hölzchen der 6 wandert nach rechts oben – aus der 6 wird eine 0: 0 + 4 = 4. Auch richtig: Das senkrechte Hölzchen vom Plus an die 6 legen ergibt 8 − 4 = 4.'},
 {p:10,q:'Du schreibst alle Zahlen von 1 bis 100 auf. Wie oft schreibst du dabei die Ziffer 1?',a:'21-mal',n:21,x:'10-mal als Einerstelle (1, 11, 21 … 91), 10-mal als Zehnerstelle (10 bis 19) und einmal in der 100. Die 11 zählt doppelt.'},
 {p:5,q:'Ein Mann zeigt auf ein Foto und sagt: „Geschwister habe ich keine. Aber der Vater dieses Mannes ist der Sohn meines Vaters.“ Wen zeigt das Foto?',a:'Seinen Sohn',has:'sohn',x:'„Der Sohn meines Vaters“ ist – ohne Geschwister – er selbst. Er ist also der Vater des Mannes auf dem Foto.'},
 {p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 11 · 21 · 1211 · 111221 · ?</b>',a:'312211',n:312211,ok:['312211'],x:'Jede Zahl beschreibt die vorige, wenn man sie vorliest: „drei Einsen, zwei Zweien, eine Eins“ = 31 22 11.'}
+]},
+{name:'Satz 2 – Neue Runde mit Bildern',q:[
+{p:90,q:'Welche Form gehört in das leere Feld?',svg:IMG.latein,o:['Kreis','Quadrat','Dreieck','Stern'],a:'Quadrat',x:'In jeder Zeile und jeder Spalte kommt jede Form genau einmal vor. In der letzten Zeile fehlt noch das Quadrat.'},
+{p:85,q:'Was ist schwerer: ein Kilo Federn oder ein Kilo Eisen?',o:['Die Federn','Das Eisen','Beides gleich schwer'],a:'Beides gleich schwer',x:'Ein Kilo ist ein Kilo – egal, woraus es besteht.'},
+{p:80,q:'Welcher Pfeil kommt als Nächstes?',svg:IMG.pfeile,o:['↓','←','↙','↑'],a:'↓',x:'Der Pfeil dreht sich jedes Mal um ein Achtel im Uhrzeigersinn: oben, rechts oben, rechts, rechts unten – dann unten.'},
+{p:75,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 4 · 9 · 16 · ?</b>',a:'25',n:25,x:'Das sind die Quadratzahlen: 1 × 1, 2 × 2, 3 × 3, 4 × 4 – dann 5 × 5 = 25.'},
+{p:70,q:'Das linke Zahnrad dreht sich im Uhrzeigersinn. In welche Richtung dreht sich das rechte?',svg:IMG.zahnrad,o:['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Gar nicht'],a:'Gegen den Uhrzeigersinn',x:'Jedes Zahnrad dreht andersherum als sein Nachbar: rechts, links, rechts, links. Das vierte dreht also gegen den Uhrzeigersinn.'},
+{p:65,q:'Wie viele Tiere jeder Art nahm Mose mit auf die Arche?',a:'Keine – es war Noah',n:0,ok:['keine','kein','keins','null','garkeine'],has:'noah',x:'Mose hatte keine Arche – mit der Arche war Noah unterwegs.'},
+{p:60,q:'Welche Zahl fehlt im letzten Dreieck?',svg:IMG.dreiecke,a:'6',n:6,ok:['sechs'],x:'Die Zahl in der Mitte ist die Summe der drei Ecken: 2 + 3 + 4 = 9, 5 + 1 + 6 = 12, also 7 + 2 + 6 = 15.'},
+{p:55,q:'Welche Zahl kommt als Nächstes?<b class="big">3 · 6 · 11 · 18 · 27 · ?</b>',a:'38',n:38,x:'Die Abstände wachsen jeweils um 2: +3, +5, +7, +9 – dann +11. 27 + 11 = 38.'},
+{p:50,q:'Wie viele Punkte gehören in das leere Feld?',svg:IMG.punkte,a:'9',n:9,ok:['neun'],x:'Das ist das kleine Einmaleins: Zeile mal Spalte. Unten rechts also 3 × 3 = 9.'},
+{p:45,q:'Ein Zug fährt um 23:50 Uhr ab und ist 25 Minuten unterwegs. Um wie viel Uhr kommt er an?',a:'0:15 Uhr',ok:['015','0015','015uhr','0015uhr','2415','viertelnachzwölf','viertelnach12'],x:'Bis Mitternacht sind es 10 Minuten, dann noch 15 Minuten: Ankunft um 0:15 Uhr.'},
+{p:40,q:'Beide Waagen sind im Gleichgewicht. Wie viele Kreise wiegen so viel wie ein Dreieck?',svg:IMG.waage,a:'3',n:3,ok:['drei'],x:'Links: Ein Quadrat wiegt so viel wie 2 Kreise. Rechts: Dreieck = Quadrat + Kreis = 2 + 1 = 3 Kreise.'},
+{p:35,q:'Es ist jetzt 9:00 Uhr. Wie spät ist es in genau 100 Stunden?',a:'13:00 Uhr',n:13,ok:['13uhr','1300','1300uhr','einsuhr','1uhr','100'],x:'100 Stunden sind 4 Tage (96 Stunden) plus 4 Stunden. 9 + 4 = 13 Uhr.'},
+{p:30,q:'5 Maschinen brauchen 5 Minuten für 5 Teile. Wie lange brauchen 100 Maschinen für 100 Teile?',a:'5 Minuten',n:5,ok:['fünfminuten'],x:'Jede Maschine braucht 5 Minuten für ein Teil – egal, wie viele Maschinen gleichzeitig laufen.'},
+{p:25,q:'Ein ganz normaler Spielwürfel. Wie viele Augen sind auf den drei Seiten, die du nicht siehst, zusammen?',svg:IMG.wuerfel2,a:'12',n:12,ok:['zwölf'],x:'Ein Würfel hat insgesamt 1 + 2 + 3 + 4 + 5 + 6 = 21 Augen. Sichtbar sind 5 + 3 + 1 = 9 – also bleiben 12.'},
+{p:20,q:'Drei Figuren sind dieselbe, nur gedreht. Welche ist anders?',svg:IMG.spiegel,o:['A','B','C','D'],a:'C',x:'C ist gespiegelt. Egal wie man sie dreht, sie passt nie genau auf die anderen.'},
+{p:15,q:'Welche Zahl gehört an die Stelle des Fragezeichens?<b class="big">8 = 2 · 88 = 4 · 69 = 2 · 1000 = 3 · 600 = ?</b>',a:'3',n:3,ok:['drei'],x:'Gezählt werden die geschlossenen Kreise in den Ziffern: Die 6 hat einen, jede 0 einen – also 3.'},
+{p:10,q:'Der 1. Januar ist ein Montag, und es ist kein Schaltjahr. Welcher Wochentag ist der 31. Dezember?',a:'Montag',ok:['montag','mo'],x:'Ein normales Jahr hat 365 Tage = 52 Wochen und 1 Tag. Der 365. Tag fällt also auf denselben Wochentag wie der erste.'},
+{p:5,q:'Wie viele Quadrate siehst du insgesamt?',svg:IMG.gitter4,a:'30',n:30,ok:['dreißig'],x:'16 kleine, 9 aus 2 × 2, 4 aus 3 × 3 und das große: 16 + 9 + 4 + 1 = 30.'},
+{p:1,q:'Was haben diese vier Wörter gemeinsam?<b class="big">Hijacker · Defekt · Stuhl · Tuvalu</b>',a:'Drei aufeinanderfolgende Buchstaben des Alphabets',has:['alphabet','abc','aufeinander','reihenfolge','hintereinander','nacheinander'],x:'In jedem Wort stehen drei Buchstaben in Alphabet-Reihenfolge: HIJacker, DEFekt, STUhl, TUValu.'}
+]}
 ];
+let Q=SETS[0].q;
 const TOP='prozentquiz-lk7/v3/',HK='pq-host-v3',PK='pq-player-v2';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 // Verbindet mit dem ersten erreichbaren öffentlichen Nachrichtenserver; onUp wird bei jeder (Wieder-)Verbindung aufgerufen
@@ -142,7 +221,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
 function check(q,v){if(v==null||v==='')return false;
   if(q.o)return v===q.a;
-  const n=norm(v);if(q.ok&&q.ok.includes(n))return true;if(q.has&&n.includes(q.has))return true;
+  const n=norm(v);if(q.ok&&q.ok.includes(n))return true;if(q.has&&[].concat(q.has).some(h=>n.includes(h)))return true;
   if(q.n!=null){const g=String(v).match(/\d+/g);if(g&&+g[0]===q.n&&g.slice(1).every(x=>/^0+$/.test(x)))return true}
   return false}
 const ladder=i=>'<div class="ladder" aria-label="Fortschritt">'+Q.map((q,k)=>`<span class="${k<i?'done':k===i?'now':''}">${q.p}</span>`).join('')+'</div>';
@@ -166,8 +245,8 @@ const autoWrong=()=>{const q=Q[S.i];return S.players.map((p,k)=>(!p.out||S.keep)
 const online=p=>Date.now()-(seen[p.id]||0)<25000;
 function beep(f,d){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
 function hostInit(resume){
-  S=resume||{code:genCode(),phase:'lobby',players:[],i:0,secs:30,keep:true,lock:false,end:0,wrong:[],last:null,hist:[]};
-  fsb.hidden=false;hostNet();hostRender();
+  S=resume||{code:genCode(),phase:'lobby',set:0,players:[],i:0,secs:30,keep:true,lock:false,end:0,wrong:[],last:null,hist:[]};
+  Q=SETS[S.set||0].q;fsb.hidden=false;hostNet();hostRender();
   clearInterval(tick);tick=setInterval(hostTick,250)}
 function hostNet(){
   if(!hasMq()){net='nolib';hostRender();return}
@@ -195,7 +274,7 @@ function hostData(d){
     if(S.phase!=='q'||S.lock||p.joker||(p.out&&!S.keep))return;
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null;
-  return {t:'s',ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
+  return {t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
 function hostTick(){if(!S||S.phase!=='q')return;
@@ -210,7 +289,8 @@ function lobbyView(){
   <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
   <div class="card"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
-  <label for="sec" style="margin-top:22px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
+  <label for="qset" style="margin-top:22px">Fragensatz</label><select id="qset">${SETS.map((x,k)=>`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="start" data-primary${S.players.length?'':' disabled'}>Spiel starten</button><button class="sec" type="button" data-act="home">Abbrechen</button></div>
@@ -250,6 +330,7 @@ function hostRender(){
   if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
   cnt.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
   const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#0b1f80',colorLight:'#ffffff'})}catch(e){}}
+  const qs=document.getElementById('qset');if(qs)qs.onchange=()=>{S.set=+qs.value;Q=SETS[S.set].q;store(HK,S)};
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
   const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
   store(HK,S);broadcast()}
@@ -301,7 +382,7 @@ function pConnect(){
 function pStop(){clearInterval(pingT);if(pm)pm.end();pm=null}
 function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
   if(d.t==='err'){perr=String(d.m||'Fehler');pst='idle';G=null;pStop();pRender(true);return}
-  if(d.t!=='s')return;if(!G||G.i!==d.i||G.ph!==d.ph)jConf=false;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
+  if(d.t!=='s')return;Q=(SETS[d.set]||SETS[0]).q;if(!G||G.i!==d.i||G.ph!==d.ph)jConf=false;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
 function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
 function pJoker(){jConf=false;if(pm)pm.pub(up(),{t:'joker',pid:P.pid})}
 function playView(){const g=G,q=Q[g.i]||Q[0];
