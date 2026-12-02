@@ -156,7 +156,9 @@ const hasMq=()=>typeof mqtt!=='undefined';
 let S=null,mq=null,seen={},net='connecting',actx=null,tick=null;
 const active=()=>S.players.filter(p=>!p.out);
 const eligible=()=>S.players.filter(p=>!p.out||S.keep);
-const rank=()=>[...S.players].sort((a,b)=>(a.out-b.out)||(b.pts-a.pts)||((b.outAt??99)-(a.outAt??99)));
+const score=p=>p.out?p.outAt:99;
+const rank=()=>[...S.players].sort((a,b)=>score(b)-score(a));
+const place=p=>1+S.players.filter(x=>score(x)>score(p)).length;
 const jEarned=i=>(Q[i].p<=70?1:0)+(Q[i].p<=50?1:0);
 const jLeft=p=>Math.max(0,jEarned(S.i)-(p.jUsed||0));
 const jCan=p=>!p.out&&!p.joker&&Q[S.i].p!==1&&jLeft(p)>0;
@@ -181,7 +183,7 @@ function hostData(d){
     let p=S.players.find(x=>x.id===pid);
     if(!p){if(S.phase!=='lobby'){toP(pid,{t:'err',m:'Das Spiel läuft schon. Bei der nächsten Runde bist du dabei.'});return}
       if(S.players.length>=60){toP(pid,{t:'err',m:'Das Spiel ist voll.'});return}
-      p={id:pid,name,out:false,outAt:null,pts:0,ans:null,last:null};S.players.push(p);hostRender();return}
+      p={id:pid,name,out:false,outAt:null,ans:null,last:null};S.players.push(p);hostRender();return}
     if(S.phase==='lobby'&&p.name!==name){p.name=name;hostRender();return}
     toP(pid,snap(p));if(!wasOn&&S.phase==='lobby')hostRender();return}
   const p=S.players.find(x=>x.id===pid);if(!p){toP(pid,{t:'err',m:'Du bist nicht (mehr) in diesem Spiel. Bitte neu beitreten.'});return}
@@ -194,7 +196,7 @@ function hostData(d){
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null;
   return {t:'s',ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
-    name:p.name,out:p.out,pts:p.pts,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?rk.indexOf(p)+1:0}}
+    name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
 function hostTick(){if(!S||S.phase!=='q')return;
   const rem=Math.max(0,(S.end-Date.now())/1000),sx=document.getElementById('sx'),bi=document.getElementById('bi'),bar=document.getElementById('bar');
@@ -209,8 +211,8 @@ function lobbyView(){
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
   <div class="card"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
   <label for="sec" style="margin-top:22px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
-  <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene raten weiter und sammeln Punkte</span></label>
-  <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Frage 1 bringt 1 Punkt, Frage 19 bringt 19.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel, bekommt aber keine Punkte. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
+  <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
+  <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="start" data-primary${S.players.length?'':' disabled'}>Spiel starten</button><button class="sec" type="button" data-act="home">Abbrechen</button></div>
   <p class="note">Eigene Knobelaufgaben im Stil der Show, Prozentwerte geschätzt – keine Originalfragen.</p></div></div>`}
 function introView(){const q=Q[S.i];let t='';
@@ -239,8 +241,8 @@ function markView(){const q=Q[S.i];
 function endView(){const win=S.players.filter(p=>!p.out),rk=rank();
   return `<div class="center"><div class="pct pop" style="font-size:clamp(90px,20vw,200px)">1<small>%</small></div><h1>${win.length?'Willkommen im 1-%-Club!':'Die 1-%-Frage hat alle geschafft'}</h1>
   <div class="club">${win.length?win.map(p=>esc(p.name)).join(' · '):'Niemand ist bis zum Ende im Spiel geblieben.'}</div></div>
-  <div class="card"><h2>Endstand</h2><table><thead><tr><th>Platz</th><th>Name</th><th>Raus bei</th><th style="text-align:right">Punkte</th></tr></thead><tbody>
-  ${rk.map((p,k)=>`<tr><td>${k+1}.</td><td><b>${esc(p.name)}</b></td><td>${p.out?pc(Q[p.outAt].p)+'-Frage':'nie'}</td><td class="n">${p.pts}</td></tr>`).join('')}</tbody></table>
+  <div class="card"><h2>Endstand</h2><table><thead><tr><th>Platz</th><th>Name</th><th>Raus bei</th></tr></thead><tbody>
+  ${rk.map(p=>`<tr><td>${place(p)}.</td><td><b>${esc(p.name)}</b></td><td>${p.out?pc(Q[p.outAt].p)+'-Frage':'nie – geschafft!'}</td></tr>`).join('')}</tbody></table>
   <div class="row"><button class="go" type="button" data-act="again" data-primary>Nochmal mit denselben Leuten</button><button class="sec" type="button" data-act="lobby">Zurück zur Lobby</button></div></div>`}
 function hostRender(){
   const y=scrollY,ph=S.phase;
@@ -251,12 +253,12 @@ function hostRender(){
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
   const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
   store(HK,S);broadcast()}
-function fresh(){S.players.forEach(p=>{p.out=false;p.outAt=null;p.pts=0;p.ans=null;p.last=null;p.jUsed=0;p.joker=false});S.lastJ=null;S.i=0;S.wrong=[];S.last=null;S.hist=[];S.lock=false}
+function fresh(){S.players.forEach(p=>{p.out=false;p.outAt=null;p.ans=null;p.last=null;p.jUsed=0;p.joker=false});S.lastJ=null;S.i=0;S.wrong=[];S.last=null;S.hist=[];S.lock=false}
 function apply(){S.hist.push(JSON.stringify({players:S.players,i:S.i,last:S.last,lastJ:S.lastJ}));if(S.hist.length>5)S.hist.shift();
   const out=[],jk=[];S.players.forEach((p,k)=>{const can=!p.out||S.keep;if(!can){p.last=null;return}
     if(p.joker){p.joker=false;p.last='joker';p.ans=null;jk.push(p.name);return}
     if(S.wrong.includes(k)){if(!p.out){p.out=true;p.outAt=S.i;out.push(p.name);p.last='out'}else p.last='wrong'}
-    else{p.pts+=S.i+1;p.last='ok'}p.ans=null});
+    else p.last=p.out?'okx':'ok';p.ans=null});
   S.last=out;S.lastJ=jk;S.wrong=[];
   if(S.i>=Q.length-1||(!active().length&&!S.keep))S.phase='end';else{S.i++;S.phase='intro'}hostRender()}
 function hostClick(b){
@@ -303,17 +305,17 @@ function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
 function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
 function pJoker(){jConf=false;if(pm)pm.pub(up(),{t:'joker',pid:P.pid})}
 function playView(){const g=G,q=Q[g.i]||Q[0];
-  const head=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><span class="pill">${esc(g.name)}</span><span class="row" style="gap:8px">${g.jl>0&&!g.out&&g.ph!=='end'&&g.ph!=='lobby'?`<span class="pill" style="background:var(--sun);color:#1a1a1a">${g.jl} Joker</span>`:''}<span class="pill">${g.pts} Punkte</span></span></div>`;
+  const head=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><span class="pill">${esc(g.name)}</span><span class="row" style="gap:8px">${g.jl>0&&!g.out&&g.ph!=='end'&&g.ph!=='lobby'?`<span class="pill" style="background:var(--sun);color:#1a1a1a">${g.jl} Joker</span>`:''}</span></div>`;
   if(pst==='lost')return head+'<div class="center"><h2>Verbindung unterbrochen</h2><p class="lead">Verbinde neu …</p><button class="sec" type="button" data-act="rejoin">Jetzt neu verbinden</button></div>';
   if(g.ph==='lobby')return head+`<div class="center"><div class="big-ok pop">Du bist dabei!</div><p class="lead" style="margin:0 auto">Warte, bis das Spiel startet. Schon ${g.n} ${g.n===1?'Person':'Personen'} im Spiel.</p></div>`;
-  if(g.ph==='end')return head+`<div class="center"><div class="pct pop" style="font-size:clamp(90px,30vw,160px)">${g.out?g.place+'.':'1<small>%</small>'}</div><div class="big-ok">${g.out?'Platz '+g.place:'Du bist im 1-%-Club!'}</div><p class="lead" style="margin:0 auto">${g.pts} Punkte. Den Endstand siehst du auf dem Fernseher.</p></div>`;
+  if(g.ph==='end')return head+`<div class="center"><div class="pct pop" style="font-size:clamp(90px,30vw,160px)">${g.out?g.place+'.':'1<small>%</small>'}</div><div class="big-ok">${g.out?'Platz '+g.place:'Du bist im 1-%-Club!'}</div><p class="lead" style="margin:0 auto">${g.out?'Ausgeschieden bei der '+pc(g.outp)+'-Frage. ':''}Den Endstand siehst du auf dem Fernseher.</p></div>`;
   const can=!g.out||g.keep;
-  if(g.ph==='intro'){const r=g.last==='ok'?'<div class="toast good">Richtig! Du hast jetzt '+g.pts+' Punkte.</div>':g.last==='out'?'<div class="toast">Leider falsch – du bist raus.'+(g.keep?' Du kannst aber weiter Punkte sammeln.':'')+'</div>':g.last==='wrong'?'<div class="toast">Leider falsch.</div>':g.last==='joker'?'<div class="toast good">Joker eingesetzt – du bist weiter im Spiel.</div>':'';
+  if(g.ph==='intro'){const r=g.last==='ok'?'<div class="toast good">Richtig! Du bist weiter dabei.</div>':g.last==='okx'?'<div class="toast good">Richtig – hättest du gewusst!</div>':g.last==='out'?'<div class="toast">Leider falsch – du bist raus.'+(g.keep?' Du darfst aber zum Spaß weiterraten.':'')+'</div>':g.last==='wrong'?'<div class="toast">Leider falsch.</div>':g.last==='joker'?'<div class="toast good">Joker eingesetzt – du bist weiter im Spiel.</div>':'';
     const jn=g.out?'':q.p===1&&g.jl>0?'<p class="lead" style="margin:10px auto 0">Bei dieser Frage sind keine Joker erlaubt.</p>':g.jc?'<p class="lead" style="margin:10px auto 0">Du kannst bei dieser Frage einen Joker einsetzen.</p>':'';
-    return head+`<div class="center">${r}<div class="pct pop" style="font-size:clamp(110px,40vw,200px)">${q.p}<small>%</small></div><h2>Gleich kommt Frage ${g.i+1}</h2><p class="lead" style="margin:0 auto">${g.out?(g.keep?'Du bist raus, spielst aber um Punkte weiter.':'Du bist raus – schau einfach mit zu.'):'Noch im Spiel: '+g.a+' von '+g.n}</p>${jn}</div>`}
+    return head+`<div class="center">${r}<div class="pct pop" style="font-size:clamp(110px,40vw,200px)">${q.p}<small>%</small></div><h2>Gleich kommt Frage ${g.i+1}</h2><p class="lead" style="margin:0 auto">${g.out?(g.keep?'Du bist raus, rätst aber zum Spaß weiter.':'Du bist raus – schau einfach mit zu.'):'Noch im Spiel: '+g.a+' von '+g.n}</p>${jn}</div>`}
   if(g.ph==='q'&&!g.lock&&g.jk)return head+qBody(g.i)+'<div class="card center pop"><div class="big-ok" style="color:var(--sun)">Joker eingesetzt!</div><p class="lead" style="margin:0 auto">Du musst diese Frage nicht beantworten und bist sicher weiter im Spiel.</p></div><div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>';
   if(g.ph==='q'&&!g.lock&&can){
-    const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Du bekommst für diese Frage keine Punkte.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
+    const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
     const inp=q.o?'<div class="opts">'+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}"><i>${'ABCD'[k]}</i>${esc(o)}</button>`).join('')+'</div>'
       :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(g.ans||'')}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
     return head+qBody(g.i)+inp+(g.ans?`<div class="toast good">Abgegeben: „${esc(g.ans)}“ – du kannst bis zum Ablauf der Zeit ändern.</div>`:'')+jb+
@@ -321,7 +323,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   const msg=g.jk?'Joker eingesetzt – du bist weiter dabei.':g.ph==='q'?(can?'Zeit ist um!':'Du bist raus – schau auf den Fernseher.'):'Die Auflösung läuft auf dem Fernseher.';
   return head+`<div class="center"><span class="badge">${pc(q.p)} <span>Frage ${g.i+1}/${Q.length}</span></span><div class="big-ok">${msg}</div>${can&&!g.jk?`<p class="lead" style="margin:0 auto">Deine Antwort: <b>${g.ans?'„'+esc(g.ans)+'“':'keine'}</b></p>`:''}</div>`}
 function pRender(force){
-  const k=G?[pst,G.ph,G.i,G.ans,G.lock,G.out,G.pts,G.last,G.place,G.jk,G.jl,G.jc,jConf,G.ph==='lobby'?G.n:''].join('|'):pst+perr;
+  const k=G?[pst,G.ph,G.i,G.ans,G.lock,G.out,G.last,G.place,G.jk,G.jl,G.jc,jConf,G.ph==='lobby'?G.n:''].join('|'):pst+perr;
   if(!force&&k===pkey){pTick();return}pkey=k;
   const typing=document.activeElement&&document.activeElement.id==='av'?document.getElementById('av').value:null;
   app.innerHTML=(G&&(pst==='ok'||pst==='lost'))?playView():joinView();
