@@ -84,6 +84,9 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700}details ul{color:
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:26px}
 .pick button{min-height:150px;font-size:24px;text-align:left;padding:22px;border-radius:22px;line-height:1.2}
 .pick small{display:block;font-size:15px;font-weight:500;margin-top:8px;opacity:.85}
+.lobbyside{display:flex;flex-direction:column}.notes{flex:1;display:flex;flex-direction:column}
+textarea#notes{flex:1;width:100%;min-height:180px;margin-top:8px;background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
 @media(max-width:600px){.top{flex-wrap:wrap}.go{width:100%}.secs{font-size:34px}.pct{font-size:clamp(110px,40vw,200px)}}
@@ -421,6 +424,9 @@ function mqConnect(prefix,onUp,onMsg,onState){
 const app=document.getElementById('app'),cnt=document.getElementById('count'),fsb=document.getElementById('fs');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pc=p=>p+' %';
+const NK='pq-notes';
+const loadNotes=()=>{try{return localStorage.getItem(NK)||''}catch(e){return ''}};
+const saveNotes=v=>{try{localStorage.setItem(NK,v)}catch(e){}};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
@@ -493,13 +499,14 @@ function lobbyView(){
   return `<div class="grid2"><div><h1>Prozent-Quiz</h1><p class="lead">19 Knobelfragen von 90 % bis 1 %. Alle antworten auf dem Handy – wer falsch liegt, ist raus.</p>
   <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
-  <div class="card"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
+  <div class="card lobbyside"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
   <label for="qset" style="margin-top:22px">Runde</label><select id="qset">${SETS.map((x,k)=>`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
   <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="start" data-primary${S.players.length?'':' disabled'}>Spiel starten</button><button class="sec" type="button" data-act="home">Abbrechen</button></div>
-  <p class="note">Eigene Knobelaufgaben im Stil der Show, Prozentwerte geschätzt – keine Originalfragen.</p></div></div>`}
+  <div class="notes"><div class="row" style="justify-content:space-between;margin-top:26px"><label for="notes" style="margin:0">Notizen</label><button class="ghost" type="button" data-act="date" style="min-height:36px;padding:4px 12px;font-size:14px">Datum einfügen</button></div>
+  <textarea id="notes" placeholder="z. B. 02.12. – Runde 1 mit Anna, Ben und Clara">${esc(loadNotes())}</textarea><div class="note" style="margin-top:6px">Wird automatisch auf diesem Gerät gespeichert.</div></div></div></div>`}
 function introView(){const q=Q[S.i];let t='';
   if(S.last)t=S.last.length?`<div class="toast">Raus in der letzten Runde: ${S.last.map(esc).join(', ')}</div>`:'<div class="toast good">Niemand ist in der letzten Runde ausgeschieden!</div>';
   if(S.lastJ&&S.lastJ.length)t+=` <div class="toast good">Joker eingesetzt: ${S.lastJ.map(esc).join(', ')}</div>`;
@@ -530,11 +537,13 @@ function endView(){const win=S.players.filter(p=>!p.out),rk=rank();
   ${rk.map(p=>`<tr><td>${place(p)}.</td><td><b>${esc(p.name)}</b></td><td>${p.out?pc(Q[p.outAt].p)+'-Frage':'nie – geschafft!'}</td></tr>`).join('')}</tbody></table>
   <div class="row"><button class="go" type="button" data-act="again" data-primary>Nochmal mit denselben Leuten</button><button class="sec" type="button" data-act="lobby">Zurück zur Lobby</button></div></div>`}
 function hostRender(){
-  const y=scrollY,ph=S.phase;
+  const y=scrollY,ph=S.phase,ta0=document.getElementById('notes'),taF=ta0&&document.activeElement===ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;
+  if(ta0)saveNotes(ta0.value);
   app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
   if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
   cnt.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
   const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#0b1f80',colorLight:'#ffffff'})}catch(e){}}
+  const ta=document.getElementById('notes');if(ta){ta.oninput=()=>saveNotes(ta.value);if(taF){ta.focus();ta.setSelectionRange(taF[0],taF[1]);ta.scrollTop=taF[2]}}
   const qs=document.getElementById('qset');if(qs)qs.onchange=()=>{S.set=+qs.value;Q=SETS[S.set].q;store(HK,S)};
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
   const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
@@ -562,6 +571,8 @@ function hostClick(b){
     case'again':fresh();S.phase='intro';hostRender();break;
     case'lobby':fresh();S.phase='lobby';hostRender();break;
     case'renet':hostNet();break;
+    case'date':{const ta=document.getElementById('notes');if(!ta)break;const d=new Date(),t=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+' – '+SETS[S.set||0].name+': ';
+      ta.value=(ta.value&&!ta.value.endsWith('\n')?ta.value+'\n':ta.value)+t;saveNotes(ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);break}
     case'home':clearInterval(tick);if(mq)mq.end();mq=null;try{localStorage.removeItem(HK)}catch(e){}S=null;home();break}}
 
 /* ================= MITSPIELEN (Handy) ================= */
