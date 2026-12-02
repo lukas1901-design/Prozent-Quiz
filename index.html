@@ -84,6 +84,10 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700}details ul{color:
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:26px}
 .pick button{min-height:150px;font-size:24px;text-align:left;padding:22px;border-radius:22px;line-height:1.2}
 .pick small{display:block;font-size:15px;font-weight:500;margin-top:8px;opacity:.85}
+.pad{margin-top:18px;text-align:left}.pad label span{font-weight:500;color:var(--soft)}
+textarea#pn{width:100%;min-height:150px;margin-top:4px;background:#fff8d6;color:#2a2200;border:2px dashed #e0c25a;border-radius:12px;padding:12px 14px;font:inherit;font-size:17px;line-height:1.5;resize:vertical}
+textarea#pn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pad pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:rgba(255,248,214,.14);border:1px dashed rgba(224,194,90,.6);padding:10px 12px;border-radius:12px;margin:6px 0 0}
 .lobbyside{display:flex;flex-direction:column}.notes{flex:1;display:flex;flex-direction:column}
 textarea#notes{flex:1;width:100%;min-height:180px;margin-top:8px;background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -576,7 +580,7 @@ function hostClick(b){
     case'home':clearInterval(tick);if(mq)mq.end();mq=null;try{localStorage.removeItem(HK)}catch(e){}S=null;home();break}}
 
 /* ================= MITSPIELEN (Handy) ================= */
-let jConf=false,P=load(PK)||{},pm=null,pingT=null,lastMsg=0,started=0,pst='idle',G=null,pkey='',pend=0,ptick=null,perr='';
+let pNotes={k:'',v:''},pDraft={k:'',v:''},jConf=false,P=load(PK)||{},pm=null,pingT=null,lastMsg=0,started=0,pst='idle',G=null,pkey='',pend=0,ptick=null,perr='';
 if(!P.pid){P.pid=Math.random().toString(36).slice(2)+Date.now().toString(36);store(PK,P)}
 function joinView(){const c=new URLSearchParams(location.search).get('join')||P.code||'';
   return `<div style="max-width:520px;margin:0 auto"><h1>Mitspielen</h1><p class="lead">Gib den Code vom Fernseher und deinen Namen ein.</p>
@@ -585,6 +589,7 @@ function joinView(){const c=new URLSearchParams(location.search).get('join')||P.
   ${perr?`<div class="warn">${esc(perr)}</div>`:''}<button class="go" type="submit" style="margin-top:20px;width:100%">${pst==='connecting'?'Verbinde …':'Beitreten'}</button></form>
   <p class="note center"><button class="ghost" type="button" data-act="home">Zurück</button></p></div>`}
 const up=()=>TOP+P.code+'/up';
+const nk=()=>G?(G.set||0)+'-'+G.i:'';
 const sendJoin=()=>{if(pm)pm.pub(up(),{t:'join',pid:P.pid,name:P.name})};
 function pConnect(){
   if(!hasMq()){perr='Die Verbindungs-Bibliothek konnte nicht geladen werden. Bist du online?';pst='idle';pRender(true);return}
@@ -614,18 +619,21 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   if(g.ph==='q'&&!g.lock&&can){
     const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
     const inp=q.o?'<div class="opts">'+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}"><i>${'ABCD'[k]}</i>${esc(o)}</button>`).join('')+'</div>'
-      :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(g.ans||'')}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
-    return head+qBody(g.i)+inp+(g.ans?`<div class="toast good">Abgegeben: „${esc(g.ans)}“ – du kannst bis zum Ablauf der Zeit ändern.</div>`:'')+jb+
-      `<div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>`}
+      :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(pDraft.k===nk()?pDraft.v:(g.ans||''))}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
+    if(pNotes.k!==nk())pNotes={k:nk(),v:''};
+    const pad=`<div class="pad"><label for="pn">Notizblock <span>– zählt nicht als Antwort</span></label><textarea id="pn" placeholder="Hier kannst du rechnen, zählen und überlegen …">${esc(pNotes.v)}</textarea></div>`;
+    return head+qBody(g.i)+`<div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>`+inp+(g.ans?`<div class="toast good">Abgegeben: „${esc(g.ans)}“ – du kannst bis zum Ablauf der Zeit ändern.</div>`:'')+jb+pad}
   const msg=g.jk?'Joker eingesetzt – du bist weiter dabei.':g.ph==='q'?(can?'Zeit ist um!':'Du bist raus – schau auf den Fernseher.'):'Die Auflösung läuft auf dem Fernseher.';
-  return head+`<div class="center"><span class="badge">${pc(q.p)} <span>Frage ${g.i+1}/${Q.length}</span></span><div class="big-ok">${msg}</div>${can&&!g.jk?`<p class="lead" style="margin:0 auto">Deine Antwort: <b>${g.ans?'„'+esc(g.ans)+'“':'keine'}</b></p>`:''}</div>`}
+  const mine=pNotes.k===nk()&&pNotes.v.trim()?`<div class="pad"><div class="note" style="margin:0">Deine Notizen</div><pre>${esc(pNotes.v)}</pre></div>`:'';
+  return head+`<div class="center"><span class="badge">${pc(q.p)} <span>Frage ${g.i+1}/${Q.length}</span></span><div class="big-ok">${msg}</div>${can&&!g.jk?`<p class="lead" style="margin:0 auto">Deine Antwort: <b>${g.ans?'„'+esc(g.ans)+'“':'keine'}</b></p>`:''}</div>`+mine}
 function pRender(force){
   const k=G?[pst,G.ph,G.i,G.ans,G.lock,G.out,G.last,G.place,G.jk,G.jl,G.jc,jConf,G.ph==='lobby'?G.n:''].join('|'):pst+perr;
   if(!force&&k===pkey){pTick();return}pkey=k;
-  const typing=document.activeElement&&document.activeElement.id==='av'?document.getElementById('av').value:null;
+  const ae=document.activeElement,typing=ae&&ae.id==='av'?ae.value:null,pnF=ae&&ae.id==='pn'?[ae.selectionStart,ae.selectionEnd,ae.scrollTop]:null;
   app.innerHTML=(G&&(pst==='ok'||pst==='lost'))?playView():joinView();
   const af=document.getElementById('af');if(af){af.onsubmit=e=>{e.preventDefault();const v=document.getElementById('av').value.trim();if(v)pAnswer(v)};
-    const av=document.getElementById('av');if(typing!==null&&typing!==(G.ans||'')){av.value=typing;av.focus()}}
+    const av=document.getElementById('av');av.oninput=()=>{pDraft={k:nk(),v:av.value}};if(typing!==null){av.value=typing;av.focus()}}
+  const pn=document.getElementById('pn');if(pn){pn.oninput=()=>{pNotes.v=pn.value};if(pnF){pn.focus();pn.setSelectionRange(pnF[0],pnF[1]);pn.scrollTop=pnF[2]}}
   const jf=document.getElementById('jf');if(jf)jf.onsubmit=e=>{e.preventDefault();const c=document.getElementById('jc').value.trim().toUpperCase(),n=document.getElementById('jn').value.trim();
     if(c.length!==4){perr='Der Code hat 4 Buchstaben.';pRender(true);return}if(!n){perr='Bitte gib deinen Namen ein.';pRender(true);return}
     P.code=c;P.name=n.slice(0,24);store(PK,P);pConnect()};
