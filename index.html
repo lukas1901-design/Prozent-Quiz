@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prozent-Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Samstagabend-Show im Wohnzimmer – laut, klar, vom Sofa aus lesbar
+   IDEA: Studio-Anzeigetafel (Fernseher) plus Antwort-Pult (Handy)
+   PICTURE: riesige Prozentzahl, Frage als Bühne, QR-Code in der Lobby
+   COLOUR and TYPE: Kobaltblau, Weiß, Koralle, Sonnengelb; Archivo 900
+   LAYOUT: Kopfzeile, Bühne mittig, Leiter unten; Handy einspaltig */
+:root{color-scheme:dark;--bg:#1537c4;--deep:#0b1f80;--ink:#fff;--soft:#c8d3ff;--line:rgba(255,255,255,.18);--coral:#ff5b4a;--sun:#ffd84d;--ok:#35d99a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 50% 0%,#2c50e3 0%,var(--bg) 40%,var(--deep) 100%) fixed;color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.02em}.logo b{color:var(--sun)}
+.top .sp{flex:1}.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.ghost{background:transparent;border:2px solid var(--line);min-height:44px;padding:6px 14px;font-size:15px}
+.main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 40px}
+.go{background:var(--sun);color:#1a1a1a;font-size:20px;padding:14px 30px;box-shadow:0 6px 0 #c9a300}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #c9a300}
+.sec{background:rgba(255,255,255,.14)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.center{text-align:center}.center .row{justify-content:center}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.02;margin:0 0 12px;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0 0 14px;font-weight:900;text-wrap:balance}
+.lead{color:var(--soft);font-size:19px;max-width:60ch;margin:0 0 24px}
+.card{background:rgba(6,18,90,.45);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{font-weight:700;display:block;margin:0 0 6px}
+input[type=text],select{background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font-size:18px;min-height:52px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:6px;font-weight:700}
+.chip button{min-height:32px;width:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.25)}
+.chip.off{opacity:.55}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px}.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--sun)}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+.code{font-size:clamp(56px,9vw,96px);font-weight:900;letter-spacing:.12em;color:var(--sun);line-height:1;margin:6px 0 14px}
+.qr{background:#fff;border-radius:18px;padding:14px;display:inline-block;line-height:0}.qr img,.qr canvas{width:200px;height:200px}
+.url{font-size:14px;color:var(--soft);overflow-wrap:anywhere;margin-top:10px}
+.warn{background:rgba(255,91,74,.2);border:1px solid var(--coral);border-radius:14px;padding:12px 16px;margin:14px 0;font-weight:500}
+.pct{font-size:clamp(120px,28vw,300px);font-weight:900;line-height:.9;letter-spacing:-.05em;color:var(--sun);text-shadow:0 10px 0 rgba(0,0,0,.18);margin:10px 0 6px;white-space:nowrap}
+.pct small{font-size:.45em;margin-left:.06em}
+.badge{display:inline-flex;align-items:baseline;gap:8px;background:var(--sun);color:#1a1a1a;border-radius:14px;padding:6px 16px;font-weight:900;font-size:24px}
+.badge span{font-size:15px;font-weight:700}
+.qtext{font-size:clamp(22px,3.6vw,42px);font-weight:700;line-height:1.25;margin:20px 0;text-wrap:balance}
+.qtext .big{display:block;margin-top:14px;font-size:1.15em;font-weight:900;color:var(--sun);overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:10px 0 22px}
+.opt{background:rgba(255,255,255,.12);border:2px solid var(--line);border-radius:16px;padding:16px 18px;font-size:22px;font-weight:700;text-align:left;min-height:64px}
+.opt i{font-style:normal;color:var(--sun);margin-right:10px}
+.opt.win,.opt.sel{background:var(--ok);color:#06281b;border-color:var(--ok)}.opt.win i,.opt.sel i{color:#06281b}
+.opt.sel{background:var(--sun);border-color:#fff;color:#1a1a1a}
+.fig{max-width:420px;margin:0 auto 20px}.fig svg{width:100%;height:auto;display:block}
+.timer{display:flex;align-items:center;gap:16px;margin:8px 0 22px}
+.bar{flex:1;height:18px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--sun);border-radius:99px;transition:width .25s linear}
+.bar.low i{background:var(--coral)}
+.secs{font-size:44px;font-weight:900;width:2.4ch;text-align:right;font-variant-numeric:tabular-nums}
+.ans{font-size:clamp(40px,7vw,80px);font-weight:900;color:var(--sun);line-height:1.05;margin:6px 0 14px;overflow-wrap:anywhere}
+.ex{font-size:20px;color:var(--soft);max-width:60ch}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:18px 0 24px}
+.pl{background:rgba(255,255,255,.12);border:2px solid transparent;text-align:left;font-size:18px;min-height:70px;line-height:1.2}
+.pl small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+.pl.wrong{background:var(--coral);border-color:#fff}.pl.wrong small{color:#fff}
+.pl.gone{opacity:.6}.pl.gone.wrong{opacity:1}
+.ladder{display:flex;gap:4px;margin-top:34px;overflow-x:auto;padding-bottom:4px}
+.ladder span{flex:1 0 34px;text-align:center;font-size:13px;font-weight:700;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--soft);white-space:nowrap}
+.ladder .done{background:rgba(255,255,255,.2);color:#fff}.ladder .now{background:var(--sun);color:#1a1a1a}
+.toast{display:inline-block;background:rgba(255,91,74,.22);border:1px solid var(--coral);border-radius:14px;padding:10px 16px;margin-top:14px;font-weight:700}
+.toast.good{background:rgba(53,217,154,.18);border-color:var(--ok)}
+.big-ok{font-size:clamp(40px,10vw,72px);font-weight:900;line-height:1.05;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:18px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--soft);font-size:14px;font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.club{font-size:clamp(28px,4.5vw,48px);font-weight:900;color:var(--sun);margin:8px 0 18px;text-wrap:balance}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700}details ul{color:var(--soft);padding-left:20px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:26px}
+.pick button{min-height:150px;font-size:24px;text-align:left;padding:22px;border-radius:22px;line-height:1.2}
+.pick small{display:block;font-size:15px;font-weight:500;margin-top:8px;opacity:.85}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.top{flex-wrap:wrap}.go{width:100%}.secs{font-size:34px}.pct{font-size:clamp(110px,40vw,200px)}}
+</style></head><body>
+<header class="top"><div class="logo">Prozent<b>-Quiz</b></div><div class="sp"></div><span class="pill" id="count" hidden></span><button class="ghost" id="fs" type="button" hidden>Vollbild</button></header>
+<main class="main" id="app"><h1>Prozent-Quiz</h1><p class="lead">Wird geladen …</p></main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const TRI='<svg viewBox="0 0 300 210" role="img" aria-label="Großes Dreieck, von der Spitze gehen zwei Linien zur Grundseite"><polygon points="150,12 12,195 288,195" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="150" y1="12" x2="104" y2="195" stroke="#fff" stroke-width="5"/><line x1="150" y1="12" x2="196" y2="195" stroke="#fff" stroke-width="5"/></svg>';
+// a = angezeigte Lösung, n = richtige Zahl, ok = weitere akzeptierte Schreibweisen, has = Wortteil, der reicht
+const Q=[
+{p:90,q:'Welches Wort passt nicht in die Reihe?',o:['Apfel','Birne','Karotte','Kirsche'],a:'Karotte',x:'Apfel, Birne und Kirsche sind Obst – die Karotte ist Gemüse.'},
+{p:85,q:'Welche Zahl kommt als Nächstes?<b class="big">2 · 4 · 8 · 16 · ?</b>',a:'32',n:32,x:'Jede Zahl wird verdoppelt: 16 × 2 = 32.'},
+{p:80,q:'Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele Schafe hat er noch?',a:'9',n:9,ok:['neun'],x:'„Alle bis auf 9“ heißt: Genau 9 bleiben übrig.'},
+{p:75,q:'Wenn gestern Montag war – welcher Tag ist übermorgen?',a:'Donnerstag',ok:['donnerstag','do'],x:'Heute ist Dienstag, morgen Mittwoch, übermorgen Donnerstag.'},
+{p:70,q:'Welches Tier versteckt sich in diesen Buchstaben?<b class="big">R · I · E · G · T</b>',a:'Tiger',ok:['tiger','dertiger'],x:'Richtig sortiert ergeben die Buchstaben TIGER.'},
+{p:65,q:'Wie viele Monate im Jahr haben 28 Tage?',a:'Alle 12',n:12,ok:['alle','allemonate','jeder','jedermonat','zwölf','allezwölf'],x:'Jeder Monat hat mindestens 28 Tage – nicht nur der Februar.'},
+{p:60,q:'Welcher Buchstabe kommt als Nächstes?<b class="big">M · D · M · D · F · S · ?</b>',a:'S',ok:['s','sonntag'],x:'Die Anfangsbuchstaben der Wochentage: Montag, Dienstag … Samstag – und dann Sonntag.'},
+{p:55,q:'Welche Zahl kommt als Nächstes?<b class="big">3 · 6 · 11 · 18 · 27 · ?</b>',a:'38',n:38,x:'Die Abstände wachsen jeweils um 2: +3, +5, +7, +9 – dann +11. 27 + 11 = 38.'},
+{p:50,q:'Wie viele Dreiecke siehst du insgesamt?',svg:TRI,a:'6',n:6,ok:['sechs'],x:'Drei schmale Dreiecke, zwei aus je zwei nebeneinanderliegenden und das große: 3 + 2 + 1 = 6.'},
+{p:45,q:'Mias Mutter hat vier Kinder. Sie heißen Juni, Juli, August und …?',a:'Mia',ok:['mia'],x:'Das vierte Kind steht schon in der Frage: Es ist Mia selbst.'},
+{p:40,q:'Es ist jetzt 9:00 Uhr. Wie spät ist es in genau 100 Stunden?',a:'13:00 Uhr',n:13,ok:['13uhr','1300','1300uhr','einsuhr','1uhr','100'],x:'100 Stunden sind 4 Tage (96 Stunden) plus 4 Stunden. 9 + 4 = 13 Uhr.'},
+{p:35,q:'Ein Schläger und ein Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Wie viel kostet der Ball?',a:'5 Cent',n:5,ok:['005','005€','005euro','fünfcent'],x:'Ball 0,05 € + Schläger 1,05 € = 1,10 €. Würde der Ball 10 Cent kosten, wäre der Schläger nur 90 Cent teurer.'},
+{p:30,q:'5 Maschinen brauchen 5 Minuten für 5 Teile. Wie lange brauchen 100 Maschinen für 100 Teile?',a:'5 Minuten',n:5,ok:['fünfminuten'],x:'Jede Maschine braucht 5 Minuten für ein Teil – egal, wie viele Maschinen gleichzeitig laufen.'},
+{p:25,q:'Ein Seerosenteppich verdoppelt jeden Tag seine Fläche. Nach 48 Tagen ist der ganze See bedeckt. Nach wie vielen Tagen war der See zur Hälfte bedeckt?',a:'Nach 47 Tagen',n:47,x:'Am letzten Tag verdoppelt sich die Fläche von halb auf ganz – also war der See einen Tag vorher halb bedeckt.'},
+{p:20,q:'Welcher Buchstabe kommt als Nächstes?<b class="big">E · Z · D · V · F · S · S · A · ?</b>',a:'N',ok:['n','neun'],x:'Eins, Zwei, Drei, Vier, Fünf, Sechs, Sieben, Acht – Neun.'},
+{p:15,q:'Welche Zahl gehört an die Stelle des Fragezeichens?<b class="big">8 = 2 · 88 = 4 · 69 = 2 · 1000 = 3 · 600 = ?</b>',a:'3',n:3,ok:['drei'],x:'Gezählt werden die geschlossenen Kreise in den Ziffern: Die 6 hat einen, jede 0 einen – also 3.'},
+{p:10,q:'Du schreibst alle Zahlen von 1 bis 100 auf. Wie oft schreibst du dabei die Ziffer 1?',a:'21-mal',n:21,x:'10-mal als Einerstelle (1, 11, 21 … 91), 10-mal als Zehnerstelle (10 bis 19) und einmal in der 100. Die 11 zählt doppelt.'},
+{p:5,q:'Ein Mann zeigt auf ein Foto und sagt: „Geschwister habe ich keine. Aber der Vater dieses Mannes ist der Sohn meines Vaters.“ Wen zeigt das Foto?',a:'Seinen Sohn',has:'sohn',x:'„Der Sohn meines Vaters“ ist – ohne Geschwister – er selbst. Er ist also der Vater des Mannes auf dem Foto.'},
+{p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 11 · 21 · 1211 · 111221 · ?</b>',a:'312211',n:312211,ok:['312211'],x:'Jede Zahl beschreibt die vorige, wenn man sie vorliest: „drei Einsen, zwei Zweien, eine Eins“ = 31 22 11.'}
+];
+const TOP='prozentquiz-lk7/v3/',HK='pq-host-v3',PK='pq-player-v2';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+// Verbindet mit dem ersten erreichbaren öffentlichen Nachrichtenserver; onUp wird bei jeder (Wieder-)Verbindung aufgerufen
+function mqConnect(prefix,onUp,onMsg,onState){
+  let idx=0,cl=null,ok=false,to=null,dead=false;
+  const next=()=>{if(dead)return;const url=BROKERS[idx%BROKERS.length];idx++;ok=false;
+    try{cl&&cl.end(true)}catch(e){}
+    onState('connecting',idx);
+    cl=mqtt.connect(url,{clientId:prefix+Math.random().toString(16).slice(2,10),connectTimeout:6000,reconnectPeriod:3000,clean:true,keepalive:30});
+    clearTimeout(to);to=setTimeout(()=>{if(!ok)next()},8000);
+    const me=cl;
+    cl.on('connect',()=>{if(me!==cl)return;ok=true;clearTimeout(to);onState('online');onUp(cl)});
+    cl.on('message',(t,b)=>{if(me!==cl)return;let d;try{d=JSON.parse(b.toString())}catch(e){return}onMsg(d,t)});
+    cl.on('offline',()=>{if(me===cl&&ok)onState('connecting')});
+    cl.on('error',()=>{})};
+  next();
+  return{pub:(t,d)=>{try{if(cl&&cl.connected)cl.publish(t,JSON.stringify(d),{qos:1})}catch(e){}},end:()=>{dead=true;clearTimeout(to);try{cl&&cl.end(true)}catch(e){}}}}
+const app=document.getElementById('app'),cnt=document.getElementById('count'),fsb=document.getElementById('fs');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=p=>p+' %';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+function check(q,v){if(v==null||v==='')return false;
+  if(q.o)return v===q.a;
+  const n=norm(v);if(q.ok&&q.ok.includes(n))return true;if(q.has&&n.includes(q.has))return true;
+  if(q.n!=null){const g=String(v).match(/\d+/g);if(g&&+g[0]===q.n&&g.slice(1).every(x=>/^0+$/.test(x)))return true}
+  return false}
+const ladder=i=>'<div class="ladder" aria-label="Fortschritt">'+Q.map((q,k)=>`<span class="${k<i?'done':k===i?'now':''}">${q.p}</span>`).join('')+'</div>';
+const qBody=(i,rev)=>{const q=Q[i];return `<span class="badge">${pc(q.p)} <span>Frage ${i+1}/${Q.length}</span></span><div class="qtext">${q.q}</div>${q.svg?`<div class="fig">${q.svg}</div>`:''}`};
+const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+const joinUrl=c=>location.origin+location.pathname+'?join='+c;
+fsb.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+const hasMq=()=>typeof mqtt!=='undefined';
+
+/* ================= SPIELLEITUNG (Fernseher) ================= */
+let S=null,mq=null,seen={},net='connecting',actx=null,tick=null;
+const active=()=>S.players.filter(p=>!p.out);
+const eligible=()=>S.players.filter(p=>!p.out||S.keep);
+const rank=()=>[...S.players].sort((a,b)=>(a.out-b.out)||(b.pts-a.pts)||((b.outAt??99)-(a.outAt??99)));
+const online=p=>Date.now()-(seen[p.id]||0)<25000;
+function beep(f,d){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function hostInit(resume){
+  S=resume||{code:genCode(),phase:'lobby',players:[],i:0,secs:30,keep:true,lock:false,end:0,wrong:[],last:null,hist:[]};
+  fsb.hidden=false;hostNet();hostRender();
+  clearInterval(tick);tick=setInterval(hostTick,250)}
+function hostNet(){
+  if(!hasMq()){net='nolib';hostRender();return}
+  if(mq)mq.end();
+  mq=mqConnect('pqh_',cl=>{cl.subscribe(TOP+S.code+'/up',{qos:1});hostRender()},hostData,(st,n)=>{const was=net;net=st==='connecting'&&n>BROKERS.length?'slow':st;if(was!==net&&S.phase==='lobby')hostRender()})}
+const toP=(pid,d)=>{if(mq)mq.pub(TOP+S.code+'/p/'+pid,d)};
+function hostData(d){
+  if(!d||typeof d!=='object')return;
+  const pid=String(d.pid||'').slice(0,40);if(!pid)return;
+  const wasOn=S.players.find(x=>x.id===pid&&online(x));seen[pid]=Date.now();
+  if(d.t==='join'){
+    const name=String(d.name||'').trim().slice(0,24)||'Gast';
+    let p=S.players.find(x=>x.id===pid);
+    if(!p){if(S.phase!=='lobby'){toP(pid,{t:'err',m:'Das Spiel läuft schon. Bei der nächsten Runde bist du dabei.'});return}
+      if(S.players.length>=60){toP(pid,{t:'err',m:'Das Spiel ist voll.'});return}
+      p={id:pid,name,out:false,outAt:null,pts:0,ans:null,last:null};S.players.push(p);hostRender();return}
+    if(S.phase==='lobby'&&p.name!==name){p.name=name;hostRender();return}
+    toP(pid,snap(p));if(!wasOn&&S.phase==='lobby')hostRender();return}
+  const p=S.players.find(x=>x.id===pid);if(!p){toP(pid,{t:'err',m:'Du bist nicht (mehr) in diesem Spiel. Bitte neu beitreten.'});return}
+  if(d.t==='ping'){toP(pid,snap(p));if(!wasOn&&S.phase==='lobby')hostRender();return}
+  if(d.t==='ans'){
+    if(S.phase!=='q'||S.lock||(p.out&&!S.keep))return;
+    p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
+function snap(p){const rk=S.phase==='end'?rank():null;
+  return {t:'s',ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
+    name:p.name,out:p.out,pts:p.pts,ans:p.ans,last:p.last,place:rk?rk.indexOf(p)+1:0}}
+function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
+function hostTick(){if(!S||S.phase!=='q')return;
+  const rem=Math.max(0,(S.end-Date.now())/1000),sx=document.getElementById('sx'),bi=document.getElementById('bi'),bar=document.getElementById('bar');
+  if(sx){sx.textContent=Math.ceil(rem);bi.style.width=(rem/S.secs*100)+'%';bar.classList.toggle('low',rem<=5)}
+  const s=Math.ceil(rem);if(!S.lock&&s<=5&&s>0&&s!==S._b){S._b=s;beep(880,.12)}
+  if(!S.lock&&rem<=0){S.lock=true;beep(330,.7);hostRender()}}
+function lobbyView(){
+  const url=joinUrl(S.code),file=location.protocol==='file:';
+  const st=net==='online'?'<div class="toast good" style="margin:0 0 6px">Bereit – Handys können beitreten</div>':net==='nolib'?'<div class="warn">Die Verbindungs-Bibliothek konnte nicht geladen werden. Ist das Gerät online?</div>':net==='slow'?'<div class="warn">Kein Nachrichtenserver erreichbar. Prüfe die Internetverbindung. <button class="sec" type="button" data-act="renet">Neu verbinden</button></div>':'<div class="note">Verbinde mit dem Server …</div>';
+  return `<div class="grid2"><div><h1>Prozent-Quiz</h1><p class="lead">19 Knobelfragen von 90 % bis 1 %. Alle antworten auf dem Handy – wer falsch liegt, ist raus.</p>
+  <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
+  <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
+  <div class="card"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
+  <label for="sec" style="margin-top:22px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
+  <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene raten weiter und sammeln Punkte</span></label>
+  <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Frage 1 bringt 1 Punkt, Frage 19 bringt 19.</li></ul></details>
+  <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="start" data-primary${S.players.length?'':' disabled'}>Spiel starten</button><button class="sec" type="button" data-act="home">Abbrechen</button></div>
+  <p class="note">Eigene Knobelaufgaben im Stil der Show, Prozentwerte geschätzt – keine Originalfragen.</p></div></div>`}
+function introView(){const q=Q[S.i];let t='';
+  if(S.last)t=S.last.length?`<div class="toast">Raus in der letzten Runde: ${S.last.map(esc).join(', ')}</div>`:'<div class="toast good">Alle haben die letzte Frage geschafft!</div>';
+  return `<div class="center"><p class="lead" style="margin:0 auto">Frage ${S.i+1} von ${Q.length}${S.i===Q.length-1?' – die letzte Frage':''}</p><div class="pct pop">${q.p}<small>%</small></div>
+  <h2>${q.p===1?'Nur 1 von 100 schafft diese Frage':q.p+' von 100 schaffen diese Frage'}</h2><p class="lead" style="margin:0 auto">Noch im Spiel: <b>${active().length}</b> von ${S.players.length}</p>${t}
+  <div class="row" style="margin-top:26px"><button class="go" type="button" data-act="show" data-primary>Frage zeigen</button>${S.hist.length?'<button class="sec" type="button" data-act="undo">Letzte Wertung rückgängig</button>':''}</div></div>${ladder(S.i)}`}
+function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans).length,rem=Math.max(0,(S.end-Date.now())/1000);
+  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt"><i>${'ABCD'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
+  `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
+  <div class="row"><span class="pill" style="font-size:18px">${done} von ${el.length} haben geantwortet</span>${S.lock?'<span class="pill" style="background:var(--coral)">Zeit ist um</span>':''}</div>
+  <div class="row" style="margin-top:20px"><button class="${S.lock||done===el.length?'go':'sec'}" type="button" data-act="reveal"${S.lock||done===el.length?' data-primary':''}>Auflösen</button></div>${ladder(S.i)}`}
+function revealView(){const q=Q[S.i],el=eligible(),right=el.filter(p=>check(q,p.ans)).length;
+  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}"><i>${'ABCD'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
+  `<div class="card pop"><div class="note" style="margin:0">Richtige Antwort</div><div class="ans">${esc(q.a)}</div><p class="ex">${q.x}</p><p class="lead" style="margin:10px 0 0">${right} von ${el.length} lagen richtig.</p></div>
+  <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="mark" data-primary>Weiter zur Wertung</button></div>${ladder(S.i)}`}
+function markView(){const q=Q[S.i];
+  return `<span class="badge">${pc(q.p)} <span>Lösung: ${esc(q.a)}</span></span><h1 style="margin-top:18px">Stimmt die Wertung?</h1><p class="lead">Die App hat die Antworten geprüft. Tippe jemanden an, um richtig/falsch umzuschalten – zum Beispiel bei Tippfehlern.</p>
+  <div class="players">${S.players.map((p,k)=>({p,k})).filter(o=>!o.p.out||S.keep).map(({p,k})=>{const w=S.wrong.includes(k);
+  return `<button type="button" class="pl${p.out?' gone':''}${w?' wrong':''}" data-pl="${k}" aria-pressed="${w}">${esc(p.name)}<small>${p.ans?'„'+esc(p.ans)+'“':'keine Antwort'} · ${w?'falsch':'richtig'}${p.out?' · schon raus':''}</small></button>`}).join('')}</div>
+  <div class="row"><button class="go" type="button" data-act="apply" data-primary>Wertung bestätigen</button><button class="sec" type="button" data-act="back">Zurück zur Auflösung</button></div>`}
+function endView(){const win=S.players.filter(p=>!p.out),rk=rank();
+  return `<div class="center"><div class="pct pop" style="font-size:clamp(90px,20vw,200px)">1<small>%</small></div><h1>${win.length?'Willkommen im 1-%-Club!':'Die 1-%-Frage hat alle geschafft'}</h1>
+  <div class="club">${win.length?win.map(p=>esc(p.name)).join(' · '):'Niemand ist bis zum Ende im Spiel geblieben.'}</div></div>
+  <div class="card"><h2>Endstand</h2><table><thead><tr><th>Platz</th><th>Name</th><th>Raus bei</th><th style="text-align:right">Punkte</th></tr></thead><tbody>
+  ${rk.map((p,k)=>`<tr><td>${k+1}.</td><td><b>${esc(p.name)}</b></td><td>${p.out?pc(Q[p.outAt].p)+'-Frage':'nie'}</td><td class="n">${p.pts}</td></tr>`).join('')}</tbody></table>
+  <div class="row"><button class="go" type="button" data-act="again" data-primary>Nochmal mit denselben Leuten</button><button class="sec" type="button" data-act="lobby">Zurück zur Lobby</button></div></div>`}
+function hostRender(){
+  const y=scrollY,ph=S.phase;
+  app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
+  if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
+  cnt.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
+  const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#0b1f80',colorLight:'#ffffff'})}catch(e){}}
+  const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
+  const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
+  store(HK,S);broadcast()}
+function fresh(){S.players.forEach(p=>{p.out=false;p.outAt=null;p.pts=0;p.ans=null;p.last=null});S.i=0;S.wrong=[];S.last=null;S.hist=[];S.lock=false}
+function apply(){S.hist.push(JSON.stringify({players:S.players,i:S.i,last:S.last}));if(S.hist.length>5)S.hist.shift();
+  const out=[];S.players.forEach((p,k)=>{const can=!p.out||S.keep;if(!can){p.last=null;return}
+    if(S.wrong.includes(k)){if(!p.out){p.out=true;p.outAt=S.i;out.push(p.name);p.last='out'}else p.last='wrong'}
+    else{p.pts+=S.i+1;p.last='ok'}p.ans=null});
+  S.last=out;S.wrong=[];
+  if(S.i>=Q.length-1||(!active().length&&!S.keep))S.phase='end';else{S.i++;S.phase='intro'}hostRender()}
+function hostClick(b){
+  if(b.dataset.del!==undefined){const p=S.players[+b.dataset.del];if(p){toP(p.id,{t:'err',m:'Du wurdest aus dem Spiel entfernt.'});S.players.splice(+b.dataset.del,1)}hostRender();return}
+  if(b.dataset.pl!==undefined){const k=+b.dataset.pl,j=S.wrong.indexOf(k);j<0?S.wrong.push(k):S.wrong.splice(j,1);hostRender();return}
+  switch(b.dataset.act){
+    case'start':if(!S.players.length)return;fresh();S.phase='intro';hostRender();break;
+    case'show':try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+      S.players.forEach(p=>p.ans=null);S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';hostRender();break;
+    case'reveal':S.lock=true;S.phase='reveal';{const q=Q[S.i];S.wrong=S.players.map((p,k)=>(!p.out||S.keep)&&!check(q,p.ans)?k:-1).filter(k=>k>=0)}hostRender();break;
+    case'mark':S.phase='mark';hostRender();break;
+    case'back':S.phase='reveal';hostRender();break;
+    case'apply':apply();break;
+    case'undo':{const h=JSON.parse(S.hist.pop());S.players=h.players;S.i=h.i;S.last=h.last;S.lock=true;S.phase='reveal';const q=Q[S.i];S.wrong=S.players.map((p,k)=>(!p.out||S.keep)&&!check(q,p.ans)?k:-1).filter(k=>k>=0);hostRender();break}
+    case'again':fresh();S.phase='intro';hostRender();break;
+    case'lobby':fresh();S.phase='lobby';hostRender();break;
+    case'renet':hostNet();break;
+    case'home':clearInterval(tick);if(mq)mq.end();mq=null;try{localStorage.removeItem(HK)}catch(e){}S=null;home();break}}
+
+/* ================= MITSPIELEN (Handy) ================= */
+let P=load(PK)||{},pm=null,pingT=null,lastMsg=0,started=0,pst='idle',G=null,pkey='',pend=0,ptick=null,perr='';
+if(!P.pid){P.pid=Math.random().toString(36).slice(2)+Date.now().toString(36);store(PK,P)}
+function joinView(){const c=new URLSearchParams(location.search).get('join')||P.code||'';
+  return `<div style="max-width:520px;margin:0 auto"><h1>Mitspielen</h1><p class="lead">Gib den Code vom Fernseher und deinen Namen ein.</p>
+  <form class="card" id="jf"><label for="jc">Spielcode</label><input type="text" id="jc" value="${esc(c)}" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:900;font-size:24px">
+  <label for="jn" style="margin-top:16px">Dein Name</label><input type="text" id="jn" value="${esc(P.name||'')}" maxlength="24" autocomplete="nickname">
+  ${perr?`<div class="warn">${esc(perr)}</div>`:''}<button class="go" type="submit" style="margin-top:20px;width:100%">${pst==='connecting'?'Verbinde …':'Beitreten'}</button></form>
+  <p class="note center"><button class="ghost" type="button" data-act="home">Zurück</button></p></div>`}
+const up=()=>TOP+P.code+'/up';
+const sendJoin=()=>{if(pm)pm.pub(up(),{t:'join',pid:P.pid,name:P.name})};
+function pConnect(){
+  if(!hasMq()){perr='Die Verbindungs-Bibliothek konnte nicht geladen werden. Bist du online?';pst='idle';pRender(true);return}
+  if(pm)pm.end();
+  pst='connecting';perr='';G=null;started=Date.now();pRender(true);
+  pm=mqConnect('pqp_',cl=>{cl.subscribe(TOP+P.code+'/p/'+P.pid,{qos:1},()=>sendJoin())},pData,st=>{if(st==='connecting'&&pst==='ok'){pst='lost';pRender(true)}});
+  clearInterval(pingT);pingT=setInterval(()=>{if(!pm)return;
+    if(pst==='ok'){pm.pub(up(),{t:'ping',pid:P.pid});if(Date.now()-lastMsg>25000){pst='lost';pRender(true)}}
+    else if(pst==='connecting'||pst==='lost'){sendJoin();
+      if(pst==='connecting'&&!perr&&Date.now()-started>10000){perr='Noch kein Spiel gefunden. Stimmt der Code „'+P.code+'“, und ist auf dem Fernseher die Lobby offen? Die App sucht weiter …';pRender(true)}}},3000)}
+function pStop(){clearInterval(pingT);if(pm)pm.end();pm=null}
+function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
+  if(d.t==='err'){perr=String(d.m||'Fehler');pst='idle';G=null;pStop();pRender(true);return}
+  if(d.t!=='s')return;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
+function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
+function playView(){const g=G,q=Q[g.i]||Q[0];
+  const head=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><span class="pill">${esc(g.name)}</span><span class="pill">${g.pts} Punkte</span></div>`;
+  if(pst==='lost')return head+'<div class="center"><h2>Verbindung unterbrochen</h2><p class="lead">Verbinde neu …</p><button class="sec" type="button" data-act="rejoin">Jetzt neu verbinden</button></div>';
+  if(g.ph==='lobby')return head+`<div class="center"><div class="big-ok pop">Du bist dabei!</div><p class="lead" style="margin:0 auto">Warte, bis das Spiel startet. Schon ${g.n} ${g.n===1?'Person':'Personen'} im Spiel.</p></div>`;
+  if(g.ph==='end')return head+`<div class="center"><div class="pct pop" style="font-size:clamp(90px,30vw,160px)">${g.out?g.place+'.':'1<small>%</small>'}</div><div class="big-ok">${g.out?'Platz '+g.place:'Du bist im 1-%-Club!'}</div><p class="lead" style="margin:0 auto">${g.pts} Punkte. Den Endstand siehst du auf dem Fernseher.</p></div>`;
+  const can=!g.out||g.keep;
+  if(g.ph==='intro'){const r=g.last==='ok'?'<div class="toast good">Richtig! Du hast jetzt '+g.pts+' Punkte.</div>':g.last==='out'?'<div class="toast">Leider falsch – du bist raus.'+(g.keep?' Du kannst aber weiter Punkte sammeln.':'')+'</div>':g.last==='wrong'?'<div class="toast">Leider falsch.</div>':'';
+    return head+`<div class="center">${r}<div class="pct pop" style="font-size:clamp(110px,40vw,200px)">${q.p}<small>%</small></div><h2>Gleich kommt Frage ${g.i+1}</h2><p class="lead" style="margin:0 auto">${g.out?(g.keep?'Du bist raus, spielst aber um Punkte weiter.':'Du bist raus – schau einfach mit zu.'):'Noch im Spiel: '+g.a+' von '+g.n}</p></div>`}
+  if(g.ph==='q'&&!g.lock&&can){
+    const inp=q.o?'<div class="opts">'+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}"><i>${'ABCD'[k]}</i>${esc(o)}</button>`).join('')+'</div>'
+      :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(g.ans||'')}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
+    return head+qBody(g.i)+inp+(g.ans?`<div class="toast good">Abgegeben: „${esc(g.ans)}“ – du kannst bis zum Ablauf der Zeit ändern.</div>`:'')+
+      `<div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>`}
+  const msg=g.ph==='q'?(can?'Zeit ist um!':'Du bist raus – schau auf den Fernseher.'):'Die Auflösung läuft auf dem Fernseher.';
+  return head+`<div class="center"><span class="badge">${pc(q.p)} <span>Frage ${g.i+1}/${Q.length}</span></span><div class="big-ok">${msg}</div>${can?`<p class="lead" style="margin:0 auto">Deine Antwort: <b>${g.ans?'„'+esc(g.ans)+'“':'keine'}</b></p>`:''}</div>`}
+function pRender(force){
+  const k=G?[pst,G.ph,G.i,G.ans,G.lock,G.out,G.pts,G.last,G.place,G.ph==='lobby'?G.n:''].join('|'):pst+perr;
+  if(!force&&k===pkey){pTick();return}pkey=k;
+  const typing=document.activeElement&&document.activeElement.id==='av'?document.getElementById('av').value:null;
+  app.innerHTML=(G&&(pst==='ok'||pst==='lost'))?playView():joinView();
+  const af=document.getElementById('af');if(af){af.onsubmit=e=>{e.preventDefault();const v=document.getElementById('av').value.trim();if(v)pAnswer(v)};
+    const av=document.getElementById('av');if(typing!==null&&typing!==(G.ans||'')){av.value=typing;av.focus()}}
+  const jf=document.getElementById('jf');if(jf)jf.onsubmit=e=>{e.preventDefault();const c=document.getElementById('jc').value.trim().toUpperCase(),n=document.getElementById('jn').value.trim();
+    if(c.length!==4){perr='Der Code hat 4 Buchstaben.';pRender(true);return}if(!n){perr='Bitte gib deinen Namen ein.';pRender(true);return}
+    P.code=c;P.name=n.slice(0,24);store(PK,P);pConnect()};
+  pTick()}
+function pTick(){const sx=document.getElementById('psx');if(!sx)return;const rem=Math.max(0,(pend-Date.now())/1000);
+  sx.textContent=Math.ceil(rem);document.getElementById('pbi').style.width=(G.secs?rem/G.secs*100:0)+'%';document.getElementById('pbar').classList.toggle('low',rem<=5)}
+function playerInit(){fsb.hidden=true;cnt.hidden=true;clearInterval(ptick);ptick=setInterval(pTick,250);
+  if(new URLSearchParams(location.search).get('join')&&P.name&&P.code===new URLSearchParams(location.search).get('join').toUpperCase()){pConnect();return}
+  pRender(true)}
+
+/* ================= START ================= */
+function home(){fsb.hidden=true;cnt.hidden=true;
+  app.innerHTML=`<h1>Prozent-Quiz</h1><p class="lead">Das Knobelquiz für Spieleabende: 19 Fragen von 90 % bis 1 %. Ein großer Bildschirm zeigt die Fragen, alle anderen antworten auf dem Handy.</p>
+  <div class="pick"><button class="go" type="button" data-act="host">Spiel leiten<small>Auf dem Fernseher oder Laptop öffnen</small></button><button class="sec" type="button" data-act="player">Mitspielen<small>Mit dem Handy beitreten</small></button></div>`}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act==='host'&&!S){hostInit(null);return}
+  if(b.dataset.act==='player'){playerInit();return}
+  if(S){hostClick(b);return}
+  if(b.dataset.opt!==undefined&&G){pAnswer(Q[G.i].o[+b.dataset.opt]);return}
+  if(b.dataset.act==='rejoin'){pConnect();return}
+  if(b.dataset.act==='home'){pStop();G=null;pst='idle';history.replaceState(null,'',location.pathname);home()}});
+document.addEventListener('keydown',e=>{if(!S||e.target.matches('input,select,textarea,button,summary'))return;
+  if(e.key==='Enter'||e.key===' '){const p=app.querySelector('[data-primary]:not([disabled])');if(p){e.preventDefault();p.click()}}});
+const saved=load(HK);
+if(new URLSearchParams(location.search).get('join')!==null)playerInit();
+else if(saved&&saved.code&&saved.players&&(saved.phase!=='lobby'||saved.players.length))hostInit(saved);
+else home();
+}
+</script></body></html>
