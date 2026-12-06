@@ -451,7 +451,7 @@ function check(q,v){if(v==null||v==='')return false;
   if(q.n!=null){const g=String(v).match(/\d+/g);if(g&&+g[0]===q.n&&g.slice(1).every(x=>/^0+$/.test(x)))return true}
   return false}
 const ladder=i=>'<div class="ladder" aria-label="Fortschritt">'+Q.map((q,k)=>`<span class="${k<i?'done':k===i?'now':''}">${q.p}</span>`).join('')+'</div>';
-const qBody=(i,rev)=>{const q=Q[i];return `<span class="badge">${pc(q.p)} <span>Frage ${i+1}/${Q.length}</span></span><div class="qtext">${q.q}</div>${q.svg?`<div class="fig">${q.svg}</div>`:''}`};
+const qBody=(i,rev)=>{const q=Q[i];return `<span class="badge">${pc(q.p)}</span><div class="qtext">${q.q}</div>${q.svg?`<div class="fig">${q.svg}</div>`:''}`};
 const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
 const joinUrl=c=>location.origin+location.pathname+'?join='+c;
 fsb.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
@@ -643,7 +643,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
     return head+qBody(g.i)+`<div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>`+inp+(g.ans?`<div class="toast good">Abgegeben: „${esc(g.ans)}“ – du kannst bis zum Ablauf der Zeit ändern.</div>`:'')+jb+pad}
   const msg=g.jk?'Joker eingesetzt – du bist weiter dabei.':g.ph==='q'?(can?'Zeit ist um!':'Du bist raus – schau auf den Fernseher.'):'Die Auflösung läuft auf dem Fernseher.';
   const mine=pNotes.k===nk()&&pNotes.v.trim()?`<div class="pad"><div class="note" style="margin:0">Deine Notizen</div><pre>${esc(pNotes.v)}</pre></div>`:'';
-  return head+`<div class="center"><span class="badge">${pc(q.p)} <span>Frage ${g.i+1}/${Q.length}</span></span><div class="big-ok">${msg}</div>${can&&!g.jk?`<p class="lead" style="margin:0 auto">Deine Antwort: <b>${g.ans?'„'+esc(g.ans)+'“':'keine'}</b></p>`:''}</div>`+mine}
+  return head+`<div class="center"><span class="badge">${pc(q.p)}</span><div class="big-ok">${msg}</div>${can&&!g.jk?`<p class="lead" style="margin:0 auto">Deine Antwort: <b>${g.ans?'„'+esc(g.ans)+'“':'keine'}</b></p>`:''}</div>`+mine}
 function pRender(force){
   const k=G?[pst,G.ph,G.i,G.ans,G.lock,G.out,G.last,G.place,G.jk,G.jl,G.jc,jConf,G.ph==='lobby'?G.n:''].join('|'):pst+perr;
   if(!force&&k===pkey){pTick();return}pkey=k;
