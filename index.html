@@ -100,6 +100,14 @@ body.host[data-ph=reveal] .fig svg{height:24vh}
 body.host[data-ph=reveal] .opts{margin:6px 0 12px}
 body.host[data-ph=reveal] .opt{padding:10px 14px;min-height:0}
 .qhead{text-align:center}.qtext{text-align:center}
+#app.stack{display:flex;flex-direction:column;gap:var(--gap,24px)}
+body:not(.host) #app.stack{--gap:16px}
+#app.stack>*{margin-top:0!important;margin-bottom:0!important}
+#app.stack>.toast,#app.stack>.badge{align-self:flex-start}
+#app.stack .center{display:flex;flex-direction:column;align-items:center;gap:var(--gap,24px)}
+#app.stack .center>*{margin:0!important}
+#app.stack .card{display:flex;flex-direction:column;gap:14px}
+#app.stack .card>*{margin:0!important}
 .lobbyside{display:flex;flex-direction:column}.notes{flex:1;display:flex;flex-direction:column}
 textarea#notes{flex:1;width:100%;min-height:180px;margin-top:8px;background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -561,7 +569,7 @@ addEventListener('resize',()=>{if(S)fitHost()});
 function hostRender(){
   const y=scrollY,ph=S.phase,ta0=document.getElementById('notes'),taF=ta0&&document.activeElement===ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;
   if(ta0)saveNotes(ta0.value);
-  document.body.classList.add('host');document.body.dataset.ph=ph;
+  document.body.classList.add('host');document.body.dataset.ph=ph;app.classList.toggle('stack',ph!=='lobby');
   app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
   if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
   cnt.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
@@ -596,7 +604,7 @@ function hostClick(b){
     case'renet':hostNet();break;
     case'date':{const ta=document.getElementById('notes');if(!ta)break;const d=new Date(),t=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+' – '+SETS[S.set||0].name+': ';
       ta.value=(ta.value&&!ta.value.endsWith('\n')?ta.value+'\n':ta.value)+t;saveNotes(ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);break}
-    case'home':clearInterval(tick);document.body.classList.remove('host');app.style.zoom='';if(mq)mq.end();mq=null;try{localStorage.removeItem(HK)}catch(e){}S=null;home();break}}
+    case'home':clearInterval(tick);document.body.classList.remove('host');app.classList.remove('stack');app.style.zoom='';if(mq)mq.end();mq=null;try{localStorage.removeItem(HK)}catch(e){}S=null;home();break}}
 
 /* ================= MITSPIELEN (Handy) ================= */
 let pNotes={k:'',v:''},pDraft={k:'',v:''},jConf=false,P=load(PK)||{},pm=null,pingT=null,lastMsg=0,started=0,pst='idle',G=null,pkey='',pend=0,ptick=null,perr='';
@@ -649,7 +657,8 @@ function pRender(force){
   const k=G?[pst,G.ph,G.i,G.ans,G.lock,G.out,G.last,G.place,G.jk,G.jl,G.jc,jConf,G.ph==='lobby'?G.n:''].join('|'):pst+perr;
   if(!force&&k===pkey){pTick();return}pkey=k;
   const ae=document.activeElement,typing=ae&&ae.id==='av'?ae.value:null,pnF=ae&&ae.id==='pn'?[ae.selectionStart,ae.selectionEnd,ae.scrollTop]:null;
-  app.innerHTML=(G&&(pst==='ok'||pst==='lost'))?playView():joinView();
+  const play=!!(G&&(pst==='ok'||pst==='lost'));app.classList.toggle('stack',play);
+  app.innerHTML=play?playView():joinView();
   const af=document.getElementById('af');if(af){af.onsubmit=e=>{e.preventDefault();const v=document.getElementById('av').value.trim();if(v)pAnswer(v)};
     const av=document.getElementById('av');av.oninput=()=>{pDraft={k:nk(),v:av.value}};if(typing!==null){av.value=typing;av.focus()}}
   const pn=document.getElementById('pn');if(pn){pn.oninput=()=>{pNotes.v=pn.value};if(pnF){pn.focus();pn.setSelectionRange(pnF[0],pnF[1]);pn.scrollTop=pnF[2]}}
@@ -664,7 +673,7 @@ function playerInit(){fsb.hidden=true;cnt.hidden=true;clearInterval(ptick);ptick
   pRender(true)}
 
 /* ================= START ================= */
-function home(){fsb.hidden=true;cnt.hidden=true;
+function home(){app.classList.remove('stack');fsb.hidden=true;cnt.hidden=true;
   app.innerHTML=`<h1>Prozent-Quiz</h1><p class="lead">Das Knobelquiz für Spieleabende: 19 Fragen von 90 % bis 1 %. Ein großer Bildschirm zeigt die Fragen, alle anderen antworten auf dem Handy.</p>
   <div class="pick"><button class="go" type="button" data-act="host">Spiel leiten<small>Auf dem Fernseher oder Laptop öffnen</small></button><button class="sec" type="button" data-act="player">Mitspielen<small>Mit dem Handy beitreten</small></button></div>`}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
