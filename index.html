@@ -9,27 +9,30 @@
    PICTURE: riesige Prozentzahl, Frage als Bühne, QR-Code in der Lobby
    COLOUR and TYPE: Kobaltblau, Weiß, Koralle, Sonnengelb; Archivo 900
    LAYOUT: Kopfzeile, Bühne mittig, Leiter unten; Handy einspaltig */
-:root{color-scheme:dark;--bg:#1537c4;--deep:#0b1f80;--ink:#fff;--soft:#c8d3ff;--line:rgba(255,255,255,.18);--coral:#ff5b4a;--sun:#ffd84d;--ok:#35d99a}
+:root{color-scheme:dark;--bg:#0b0f22;--deep:#04050b;--ink:#fff;--soft:#cfd2e2;--line:rgba(242,193,78,.24);--coral:#ff5b4a;--sun:#f2c14e;--ok:#35d99a;--goldbg:linear-gradient(180deg,#fff1b8 0%,#f5cf6a 40%,#d79a2b 75%,#b87a1c 100%)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 50% 0%,#2c50e3 0%,var(--bg) 40%,var(--deep) 100%) fixed;color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:radial-gradient(70% 45% at 50% -8%,rgba(255,196,80,.28) 0%,rgba(255,196,80,0) 70%),radial-gradient(120% 90% at 50% 0%,#1b2244 0%,var(--bg) 45%,var(--deep) 100%) fixed;color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:700}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .top{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
 .logo{font-weight:900;font-size:20px;letter-spacing:-.02em}.logo b{color:var(--sun)}
+.pct,.code,.ans,.club,.logo b,.goldtxt{background:linear-gradient(180deg,#fffbe8 0%,#ffe28f 22%,#e3ab3c 47%,#9a6217 53%,#d99c2e 72%,#ffe9a6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pct{filter:drop-shadow(0 2px 0 #c18a2a) drop-shadow(0 4px 0 #8a5a14) drop-shadow(0 7px 0 #5c3a0b) drop-shadow(0 22px 26px rgba(0,0,0,.7))}
+.code,.ans,.club{filter:drop-shadow(0 2px 0 #8a5a14) drop-shadow(0 4px 0 #5c3a0b) drop-shadow(0 10px 14px rgba(0,0,0,.6))}
 .top .sp{flex:1}.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px;white-space:nowrap}
 .ghost{background:transparent;border:2px solid var(--line);min-height:44px;padding:6px 14px;font-size:15px}
 .main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 40px}
-.go{background:var(--sun);color:#1a1a1a;font-size:20px;padding:14px 30px;box-shadow:0 6px 0 #c9a300}
-.go:active{transform:translateY(3px);box-shadow:0 3px 0 #c9a300}
+.go{background:var(--goldbg);color:#2a1a00;font-size:20px;padding:14px 30px;box-shadow:0 6px 0 #7a4c10,inset 0 1px 0 rgba(255,255,255,.6)}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #7a4c10}
 .sec{background:rgba(255,255,255,.14)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .center{text-align:center}.center .row{justify-content:center}
 h1{font-size:clamp(34px,6vw,64px);line-height:1.02;margin:0 0 12px;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
 h2{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0 0 14px;font-weight:900;text-wrap:balance}
 .lead{color:var(--soft);font-size:19px;max-width:60ch;margin:0 0 24px}
-.card{background:rgba(6,18,90,.45);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 label{font-weight:700;display:block;margin:0 0 6px}
@@ -44,9 +47,9 @@ input[type=text],select{background:rgba(255,255,255,.96);color:#111;border:0;bor
 .qr{background:#fff;border-radius:18px;padding:14px;display:inline-block;line-height:0}.qr img,.qr canvas{width:200px;height:200px}
 .url{font-size:14px;color:var(--soft);overflow-wrap:anywhere;margin-top:10px}
 .warn{background:rgba(255,91,74,.2);border:1px solid var(--coral);border-radius:14px;padding:12px 16px;margin:14px 0;font-weight:500}
-.pct{font-size:clamp(120px,28vw,300px);font-weight:900;line-height:.9;letter-spacing:-.05em;color:var(--sun);text-shadow:0 10px 0 rgba(0,0,0,.18);margin:10px 0 6px;white-space:nowrap}
+.pct{font-size:clamp(120px,28vw,300px);font-weight:900;line-height:.9;letter-spacing:-.05em;margin:10px 0 6px;padding-bottom:.06em;white-space:nowrap}
 .pct small{font-size:.45em;margin-left:.06em}
-.badge{display:inline-flex;align-items:baseline;gap:8px;background:var(--sun);color:#1a1a1a;border-radius:14px;padding:6px 16px;font-weight:900;font-size:24px}
+.badge{display:inline-flex;align-items:baseline;gap:8px;background:var(--goldbg);color:#2a1a00;box-shadow:0 3px 0 #7a4c10;border-radius:14px;padding:6px 16px;font-weight:900;font-size:24px}
 .badge span{font-size:15px;font-weight:700}
 .qtext{font-size:clamp(22px,3.6vw,42px);font-weight:700;line-height:1.25;margin:20px 0;text-wrap:balance}
 .qtext .big{display:block;margin-top:14px;font-size:1.15em;font-weight:900;color:var(--sun);overflow-wrap:anywhere}
@@ -72,7 +75,7 @@ input[type=text],select{background:rgba(255,255,255,.96);color:#111;border:0;bor
 .pl.gone{opacity:.6}.pl.gone.wrong{opacity:1}
 .ladder{display:flex;gap:4px;margin-top:34px;overflow-x:auto;padding-bottom:4px}
 .ladder span{flex:1 0 34px;text-align:center;font-size:13px;font-weight:700;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--soft);white-space:nowrap}
-.ladder .done{background:rgba(255,255,255,.2);color:#fff}.ladder .now{background:var(--sun);color:#1a1a1a}
+.ladder .done{background:rgba(255,255,255,.2);color:#fff}.ladder .now{background:var(--goldbg);color:#2a1a00}
 .toast{display:inline-block;background:rgba(255,91,74,.22);border:1px solid var(--coral);border-radius:14px;padding:10px 16px;margin-top:14px;font-weight:700}
 .toast.good{background:rgba(53,217,154,.18);border-color:var(--ok)}
 .big-ok{font-size:clamp(40px,10vw,72px);font-weight:900;line-height:1.05;margin:10px 0}
@@ -110,7 +113,7 @@ textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <script>
 {
 /* ---------- Zeichen-Helfer für Bildrätsel ---------- */
-const W='#fff',SUN='#ffd84d',F1='rgba(255,255,255,.1)',NAVY='#0b1f80';
+const W='#fff',SUN='#f2c14e',F1='rgba(255,255,255,.1)',NAVY='#141a33';
 const svg=(w,h,lab,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab}" font-family="Archivo,system-ui,sans-serif">${inner}</svg>`;
 const f1=x=>x.toFixed(1);
 const poly=(cx,cy,r,n,rot=0)=>Array.from({length:n},(_,k)=>{const a=rot+k*2*Math.PI/n;return f1(cx+r*Math.sin(a))+','+f1(cy-r*Math.cos(a))}).join(' ');
@@ -135,7 +138,7 @@ function clock(h,m){let s=`<circle cx="120" cy="120" r="102" fill="${F1}" stroke
   s+=`<line x1="120" y1="120" x2="${f1(120+52*Math.sin(ha))}" y2="${f1(120-52*Math.cos(ha))}" stroke="${SUN}" stroke-width="10" stroke-linecap="round"/><line x1="120" y1="120" x2="${f1(120+80*Math.sin(ma))}" y2="${f1(120-80*Math.cos(ma))}" stroke="${W}" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="120" r="8" fill="${W}"/>`;
   return svg(240,240,'Uhr ohne Zahlen im Spiegel',s)}
 function gear(cx,cy,r,n){let s='';for(let k=0;k<n;k++)s+=`<rect x="${cx-6}" y="${cy-r-9}" width="12" height="13" rx="2" fill="${W}" transform="rotate(${f1(k*360/n)} ${cx} ${cy})"/>`;
-  return s+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a4bd6" stroke="${W}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="8" fill="${W}"/>`}
+  return s+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#232b4d" stroke="${W}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="8" fill="${W}"/>`}
 function scale(ox,L,R){const it=(arr,cx)=>arr.map((t,k)=>shp(t,cx+(k-(arr.length-1)/2)*30,82,12,3)).join('');
   return `<line x1="${ox}" y1="150" x2="${ox}" y2="48" stroke="${W}" stroke-width="5"/><line x1="${ox-32}" y1="152" x2="${ox+32}" y2="152" stroke="${W}" stroke-width="6" stroke-linecap="round"/><line x1="${ox-80}" y1="48" x2="${ox+80}" y2="48" stroke="${W}" stroke-width="5" stroke-linecap="round"/><circle cx="${ox}" cy="48" r="7" fill="${SUN}"/>`+
   [-1,1].map(d=>{const x=ox+d*80;return `<line x1="${x}" y1="48" x2="${x-32}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${x}" y1="48" x2="${x+32}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${x-38}" y1="98" x2="${x+38}" y2="98" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`}).join('')+it(L,ox-80)+it(R,ox+80)}
@@ -242,7 +245,7 @@ function latin(R){let s='';for(let y=0;y<3;y++)for(let x=0;x<3;x++){s+=`<rect x=
 function arrows(A){return svg(A.length*90+100,100,'Pfeile, die sich drehen, der letzte fehlt',A.map((a,k)=>`<rect x="${k*90+12}" y="12" width="76" height="76" rx="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M0,-30 L18,-8 L7,-8 L7,30 L-7,30 L-7,-8 L-18,-8 Z" fill="${W}" transform="translate(${k*90+50} 50) rotate(${a})"/>`).join('')+qbox(A.length*90+50,50,38))}
 function polySeq(S){return svg(S.length*100,110,'Formenfolge, die letzte fehlt',S.map((n,k)=>n==='?'?qbox(50+k*100,55,38):`<polygon points="${poly(50+k*100,n===3?62:57,n===3?44:43,n,n===4?Math.PI/4:0)}" fill="${F1}" stroke="${W}" stroke-width="4" stroke-linejoin="round"/>`).join(''))}
 function figs(cells,trs,odd){const mx=Math.max(...cells.map(c=>c[0]))+1,my=Math.max(...cells.map(c=>c[1]))+1,s=22;
-  return svg(450,175,'Vier Figuren A bis D',trs.map((tr,k)=>{const cx=60+k*110;return `<g transform="translate(${cx} 72) ${tr} translate(${-mx*s/2} ${-my*s/2})">${cells.map(([x,y])=>`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="${F1}" stroke="${W}" stroke-width="3"/>`).join('')}</g><text x="${cx}" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="${SUN}">${'ABCD'[k]}</text>`}).join(''))}
+  return svg(450,175,'Vier Figuren A bis D',trs.map((tr,k)=>{const cx=60+k*110;return `<g transform="translate(${cx} 72) ${tr} translate(${-mx*s/2} ${-my*s/2})">${cells.map(([x,y])=>`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="${F1}" stroke="${W}" stroke-width="3"/>`).join('')}</g><text x="${cx}" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="${SUN}">${'ABCDE'[k]}</text>`}).join(''))}
 
 const OK_NEIN=['keine','kein','keins','null','garnicht','nirgends','nirgendwo','nichts'];
 SETS.push(
@@ -528,12 +531,12 @@ function introView(){const q=Q[S.i];let t='';
   <h2>${q.p===1?'Nur 1 von 100 schafft diese Frage':q.p+' von 100 schaffen diese Frage'}</h2><p class="lead" style="margin:0 auto">Noch im Spiel: <b>${active().length}</b> von ${S.players.length}</p>${t}
   <div class="row" style="margin-top:26px"><button class="go" type="button" data-act="show" data-primary>Frage zeigen</button>${S.hist.length?'<button class="sec" type="button" data-act="undo">Letzte Wertung rückgängig</button>':''}</div></div>${ladder(S.i)}`}
 function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans||p.joker).length,jn=el.filter(p=>p.joker).length,rem=Math.max(0,(S.end-Date.now())/1000);
-  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt"><i>${'ABCD'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
+  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt"><i>${'ABCDE'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
   `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
   <div class="row"><span class="pill" style="font-size:18px">${done} von ${el.length} haben geantwortet${jn?' · '+jn+' Joker':''}</span>${S.lock?'<span class="pill" style="background:var(--coral)">Zeit ist um</span>':''}</div>
   <div class="row" style="margin-top:20px"><button class="${S.lock||done===el.length?'go':'sec'}" type="button" data-act="reveal"${S.lock||done===el.length?' data-primary':''}>Auflösen</button></div>${ladder(S.i)}`}
 function revealView(){const q=Q[S.i],el=eligible().filter(p=>!p.joker),jn=eligible().length-el.length,right=el.filter(p=>check(q,p.ans)).length;
-  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}"><i>${'ABCD'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
+  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}"><i>${'ABCDE'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
   `<div class="card pop"><div class="note" style="margin:0">Richtige Antwort</div><div class="ans">${esc(q.a)}</div><p class="ex">${q.x}</p><p class="lead" style="margin:10px 0 0">${right} von ${el.length} lagen richtig.${jn?' '+jn+' '+(jn===1?'Person hat':'Personen haben')+' einen Joker eingesetzt.':''}</p></div>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="mark" data-primary>Weiter zur Wertung</button></div>${ladder(S.i)}`}
 function markView(){const q=Q[S.i];
@@ -561,7 +564,7 @@ function hostRender(){
   app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
   if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
   cnt.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
-  const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#0b1f80',colorLight:'#ffffff'})}catch(e){}}
+  const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#141a33',colorLight:'#ffffff'})}catch(e){}}
   const ta=document.getElementById('notes');if(ta){ta.oninput=()=>saveNotes(ta.value);if(taF){ta.focus();ta.setSelectionRange(taF[0],taF[1]);ta.scrollTop=taF[2]}}
   const qs=document.getElementById('qset');if(qs)qs.onchange=()=>{S.set=+qs.value;Q=SETS[S.set].q;store(HK,S)};
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
@@ -633,7 +636,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   if(g.ph==='q'&&!g.lock&&g.jk)return head+qBody(g.i)+'<div class="card center pop"><div class="big-ok" style="color:var(--sun)">Joker eingesetzt!</div><p class="lead" style="margin:0 auto">Du musst diese Frage nicht beantworten und bist sicher weiter im Spiel.</p></div><div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>';
   if(g.ph==='q'&&!g.lock&&can){
     const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
-    const inp=q.o?'<div class="opts">'+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}"><i>${'ABCD'[k]}</i>${esc(o)}</button>`).join('')+'</div>'
+    const inp=q.o?'<div class="opts">'+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}"><i>${'ABCDE'[k]}</i>${esc(o)}</button>`).join('')+'</div>'
       :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(pDraft.k===nk()?pDraft.v:(g.ans||''))}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
     if(pNotes.k!==nk())pNotes={k:nk(),v:''};
     const pad=`<div class="pad"><label for="pn">Notizblock <span>– zählt nicht als Antwort</span></label><textarea id="pn" placeholder="Hier kannst du rechnen, zählen und überlegen …">${esc(pNotes.v)}</textarea></div>`;
