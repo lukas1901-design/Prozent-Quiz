@@ -99,6 +99,7 @@ body.host .fig svg{height:40vh;width:auto;max-width:100%;margin:0 auto}
 body.host[data-ph=reveal] .fig svg{height:24vh}
 body.host[data-ph=reveal] .opts{margin:6px 0 12px}
 body.host[data-ph=reveal] .opt{padding:10px 14px;min-height:0}
+.qhead{text-align:center}.qtext{text-align:center}
 .lobbyside{display:flex;flex-direction:column}.notes{flex:1;display:flex;flex-direction:column}
 textarea#notes{flex:1;width:100%;min-height:180px;margin-top:8px;background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -451,7 +452,7 @@ function check(q,v){if(v==null||v==='')return false;
   if(q.n!=null){const g=String(v).match(/\d+/g);if(g&&+g[0]===q.n&&g.slice(1).every(x=>/^0+$/.test(x)))return true}
   return false}
 const ladder=i=>'<div class="ladder" aria-label="Fortschritt">'+Q.map((q,k)=>`<span class="${k<i?'done':k===i?'now':''}">${q.p}</span>`).join('')+'</div>';
-const qBody=(i,rev)=>{const q=Q[i];return `<span class="badge">${pc(q.p)}</span><div class="qtext">${q.q}</div>${q.svg?`<div class="fig">${q.svg}</div>`:''}`};
+const qBody=(i,rev)=>{const q=Q[i];return `<div class="qhead"><span class="badge">${pc(q.p)}</span></div><div class="qtext">${q.q}</div>${q.svg?`<div class="fig">${q.svg}</div>`:''}`};
 const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
 const joinUrl=c=>location.origin+location.pathname+'?join='+c;
 fsb.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
