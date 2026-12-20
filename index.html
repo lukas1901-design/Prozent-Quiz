@@ -128,6 +128,10 @@ const f1=x=>x.toFixed(1);
 const poly=(cx,cy,r,n,rot=0)=>Array.from({length:n},(_,k)=>{const a=rot+k*2*Math.PI/n;return f1(cx+r*Math.sin(a))+','+f1(cy-r*Math.cos(a))}).join(' ');
 const shp=(t,cx,cy,r,sw=4)=>t==='C'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${F1}" stroke="${W}" stroke-width="${sw}"/>`
   :t==='S'?`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="${F1}" stroke="${W}" stroke-width="${sw}"/>`
+  :t==='B'?`<ellipse cx="${cx}" cy="${cy}" rx="${f1(r*1.15)}" ry="${f1(r*.72)}" fill="#c98b3c" stroke="${W}" stroke-width="${sw}"/><path d="M${f1(cx-r*.45)},${f1(cy-r*.3)} l${f1(r*.25)},${f1(r*.55)} M${f1(cx-r*.05)},${f1(cy-r*.4)} l${f1(r*.25)},${f1(r*.6)} M${f1(cx+r*.35)},${f1(cy-r*.3)} l${f1(r*.25)},${f1(r*.5)}" stroke="#7a4c10" stroke-width="${Math.max(2,sw-1)}" stroke-linecap="round" fill="none"/>`
+  :t==='F'?`<path d="M${f1(cx-r*1.1)},${cy} Q${f1(cx-r*.2)},${f1(cy-r*.95)} ${f1(cx+r*.55)},${cy} Q${f1(cx-r*.2)},${f1(cy+r*.95)} ${f1(cx-r*1.1)},${cy} Z M${f1(cx+r*.45)},${cy} L${f1(cx+r*1.15)},${f1(cy-r*.6)} L${f1(cx+r*1.15)},${f1(cy+r*.6)} Z" fill="#5fb3d9" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round"/><circle cx="${f1(cx-r*.6)}" cy="${f1(cy-r*.15)}" r="${f1(Math.max(1.5,r*.12))}" fill="${NAVY}"/>`
+  :t==='K'?`<path d="M${f1(cx-r*.22)},${f1(cy-r*1.1)} h${f1(r*.44)} v${f1(r*.55)} h${f1(r*.5)} v${f1(r*.44)} h${f1(-r*.5)} v${f1(r*1.21)} h${f1(-r*.44)} v${f1(-r*1.21)} h${f1(-r*.5)} v${f1(-r*.44)} h${f1(r*.5)} Z" fill="#e9d3a2" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round"/>`
+  :t==='H'?`<path d="M${cx},${f1(cy+r)} C${f1(cx-r*1.5)},${f1(cy-r*.1)} ${f1(cx-r*.75)},${f1(cy-r*1.25)} ${cx},${f1(cy-r*.45)} C${f1(cx+r*.75)},${f1(cy-r*1.25)} ${f1(cx+r*1.5)},${f1(cy-r*.1)} ${cx},${f1(cy+r)} Z" fill="#e2506a" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round"/>`
   :`<polygon points="${poly(cx,cy+r*.18,r*1.2,3)}" fill="${F1}" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round"/>`;
 const qbox=(cx,cy,r)=>`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="8" fill="none" stroke="${SUN}" stroke-width="3" stroke-dasharray="8 6"/><text x="${cx}" y="${f1(cy+r*.42)}" text-anchor="middle" font-size="${f1(r*1.2)}" font-weight="900" fill="${SUN}">?</text>`;
 const PIPS={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.25],[.75,.25],[.25,.5],[.75,.5],[.25,.75],[.75,.75]]};
@@ -427,6 +431,236 @@ SETS.push(
 {p:1,q:'Welche Zahl kommt als Nächstes?<b class="big">1 · 4 · 27 · 256 · ?</b>',a:'3125',n:3125,x:'Jede Zahl hoch sich selbst: 1¹, 2², 3³, 4⁴ – dann 5⁵ = 3125.'}
 ]}
 );
+/* ---------- Bild-Bausteine für das christliche Quiz ---------- */
+function scalesW(pairs){const it=(arr,cx)=>arr.map((t,i)=>shp(t,cx+(i-(arr.length-1)/2)*40,78,17,3)).join('');
+  const hw=a=>Math.max(46,a.length*20+14);let x=0,o='';
+  pairs.forEach(([L,R])=>{const hL=hw(L),hR=hw(R),arm=Math.max(80,Math.max(hL,hR)+14),c=x+12+arm+hL;
+    o+=`<line x1="${c}" y1="150" x2="${c}" y2="48" stroke="${W}" stroke-width="5"/><line x1="${c-32}" y1="152" x2="${c+32}" y2="152" stroke="${W}" stroke-width="6" stroke-linecap="round"/><line x1="${c-arm}" y1="48" x2="${c+arm}" y2="48" stroke="${W}" stroke-width="5" stroke-linecap="round"/><circle cx="${c}" cy="48" r="7" fill="${SUN}"/>`;
+    [[-1,L,hL],[1,R,hR]].forEach(([d,arr,h])=>{const px=c+d*arm;o+=`<line x1="${px}" y1="48" x2="${px-h+6}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${px}" y1="48" x2="${px+h-6}" y2="98" stroke="${W}" stroke-width="2"/><line x1="${px-h}" y1="98" x2="${px+h}" y2="98" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`+it(arr,px)});
+    x=c+arm+hR+24});
+  return svg(x,170,'Waagen im Gleichgewicht',o)}
+function hexagram(){const t1=poly(150,135,105,3),t2=poly(150,135,105,3,Math.PI);
+  return svg(300,260,'Davidstern aus zwei großen Dreiecken',`<polygon points="${t1}" fill="${F1}" stroke="${W}" stroke-width="5" stroke-linejoin="round"/><polygon points="${t2}" fill="${F1}" stroke="${W}" stroke-width="5" stroke-linejoin="round"/>`)}
+function tablets(miss){const N=['I','II','III','IV','V','VI','VII','VIII','IX','X'];let o='';
+  [0,1].forEach(t=>{const x0=20+t*170;o+=`<path d="M${x0},230 V70 Q${x0},20 ${x0+75},20 Q${x0+150},20 ${x0+150},70 V230 Z" fill="#cfc6b4" stroke="${W}" stroke-width="5"/>`;
+    for(let i=0;i<5;i++){const n=N[t*5+i],y=72+i*34,q=n===miss;o+=q?qbox(x0+75,y-9,15):`<text x="${x0+75}" y="${y}" text-anchor="middle" font-size="26" font-weight="900" fill="#3a2f1f">${n}</text>`}});
+  return svg(360,250,'Zwei Gesetzestafeln mit römischen Zahlen, eine fehlt',o)}
+function crossSquares(){const s=60,cells=[[1,0],[0,1],[1,1],[2,1],[1,2]];
+  return svg(220,220,'Kreuz aus Quadraten',cells.map(([x,y])=>`<rect x="${20+x*s}" y="${20+y*s}" width="${s}" height="${s}" fill="${F1}" stroke="${W}" stroke-width="5"/>`).join(''))}
+const SHAPE_OPTS=['Kreuz','Fisch','Herz','Brot'];
+
+SETS.push(
+{name:'Christlich – Runde 1',short:'Runde 1',q:[
+{p:90,q:'Wer baute die Arche?',a:'Noah',ok:['noah','noach'],x:'Noah baute auf Gottes Auftrag die Arche (1. Mose 6).'},
+{p:85,q:'Welches Zeichen gehört in das leere Feld?',svg:latin(['KFH','FHK','HK?']),o:SHAPE_OPTS,a:'Fisch',x:'In jeder Zeile und jeder Spalte kommt jedes Zeichen genau einmal vor. Unten rechts fehlt der Fisch.'},
+{p:80,q:'In welcher Stadt wurde Jesus geboren?',a:'Bethlehem',ok:['bethlehem','betlehem','bethlehemm'],x:'Jesus wurde in Bethlehem geboren (Lukas 2).'},
+{p:75,q:'Welches Buch kommt als Nächstes?<b class="big">1. Mose · 2. Mose · 3. Mose · 4. Mose · ?</b>',a:'5. Mose',n:5,ok:['5mose','fünftemose','deuteronomium'],x:'Die fünf Bücher Mose stehen am Anfang der Bibel – danach kommt das 5. Buch Mose.'},
+{p:70,q:'Wer besiegte den Riesen Goliat?',a:'David',ok:['david'],x:'Der junge Hirte David besiegte Goliat mit einer Steinschleuder (1. Samuel 17).'},
+{p:65,q:'Welcher Jünger versteckt sich in diesen Buchstaben?<b class="big">R · E · P · U · T · S</b>',a:'Petrus',ok:['petrus'],x:'Richtig sortiert ergeben die Buchstaben PETRUS.'},
+{p:60,q:'Die Waage ist im Gleichgewicht. Wie viele Fische wiegen so viel wie 5 Brote?',svg:scalesW([[['B','B'],['F','F','F','F','F','F']]]),a:'15',n:15,ok:['fünfzehn'],x:'2 Brote wiegen so viel wie 6 Fische – ein Brot also wie 3 Fische. 5 Brote = 5 × 3 = 15 Fische.'},
+{p:55,q:'Welcher Jünger verriet Jesus?',a:'Judas',has:['judas'],x:'Judas Iskariot verriet Jesus (Matthäus 26).'},
+{p:50,q:'Rechne: Anzahl der Zehn Gebote mal Anzahl der Jünger, die Jesus berief.',a:'120',n:120,x:'10 Gebote × 12 Jünger = 120.'},
+{p:45,q:'Wie viele Tage fastete Jesus in der Wüste?',a:'40',n:40,ok:['vierzig'],x:'Jesus fastete 40 Tage und 40 Nächte (Matthäus 4).'},
+{p:40,q:'Wie viele Dreiecke siehst du insgesamt?',svg:hexagram(),a:'8',n:8,ok:['acht'],x:'Die 2 großen Dreiecke und die 6 kleinen Spitzen: 2 + 6 = 8.'},
+{p:35,q:'Welcher Evangelist war von Beruf Arzt?',a:'Lukas',ok:['lukas'],x:'Paulus nennt Lukas „den Arzt, den Geliebten“ (Kolosser 4,14).'},
+{p:30,q:'Jakob hatte 12 Söhne. Jeder Sohn hatte genau eine Schwester. Wie viele Kinder hatte Jakob?',a:'13',n:13,ok:['dreizehn'],x:'Alle 12 Söhne hatten dieselbe Schwester – Dina. 12 + 1 = 13.'},
+{p:25,q:'Wie viele Bücher hat das Neue Testament?',a:'27',n:27,ok:['siebenundzwanzig'],x:'Das Neue Testament besteht aus 27 Büchern.'},
+{p:20,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['1','+','3','=','6']),a:'1 + 5 = 6',ok:['156'],x:'In der 3 wandert das Hölzchen rechts oben nach links oben – aus der 3 wird eine 5: 1 + 5 = 6.'},
+{p:15,q:'Auf welcher Burg übersetzte Martin Luther das Neue Testament ins Deutsche?',a:'Wartburg',ok:['wartburg','diewartburg'],x:'Auf der Wartburg bei Eisenach übersetzte Luther 1521/22 das Neue Testament.'},
+{p:10,q:'Bei der Speisung der 5000 blieben Reste übrig. Wie viele Körbe voll waren es?',a:'12',n:12,ok:['zwölf'],x:'Es blieben zwölf Körbe voll Brocken übrig (Johannes 6,13).'},
+{p:5,q:'Wie viele Dreiecke siehst du insgesamt?',svg:triK(5),a:'21',n:21,ok:['einundzwanzig'],x:'Auf der Grundseite liegen 7 Punkte. Je zwei davon bilden mit der Spitze ein Dreieck: 6 + 5 + 4 + 3 + 2 + 1 = 21.'},
+{p:1,q:'Wie viele große Fische fingen die Jünger nach Jesu Auferstehung in ihrem Netz (Johannes 21)?',a:'153',n:153,x:'Das Netz war voll mit 153 großen Fischen – und es zerriss trotzdem nicht (Johannes 21,11).'}
+]},
+{name:'Christlich – Runde 2',short:'Runde 2',q:[
+{p:90,q:'Wie viele Gebote gab Gott Mose?',a:'10',n:10,ok:['zehn'],x:'Gott gab Mose die Zehn Gebote (2. Mose 20).'},
+{p:85,q:'Wie heißt das Gebet, das Jesus seinen Jüngern beigebracht hat?',a:'Vaterunser',has:['vaterunser','unservater'],x:'Das Vaterunser (Matthäus 6).'},
+{p:80,q:'Welcher Pfeil kommt als Nächstes?',svg:arrows([45,90,135,180]),o:['↙','↓','←','↖'],a:'↙',x:'Der Pfeil dreht sich jedes Mal um ein Achtel im Uhrzeigersinn: rechts oben, rechts, rechts unten, unten – dann links unten.'},
+{p:75,q:'Wer wurde von einem großen Fisch verschluckt?',a:'Jona',ok:['jona','jonas'],x:'Jona war drei Tage und drei Nächte im Bauch des Fisches (Jona 2).'},
+{p:70,q:'Welcher Name kommt als Nächstes?<b class="big">Matthäus · Markus · Lukas · ?</b>',a:'Johannes',ok:['johannes'],x:'Die vier Evangelien in der Reihenfolge der Bibel: Matthäus, Markus, Lukas, Johannes.'},
+{p:65,q:'In welchem Fluss wurde Jesus getauft?',a:'Jordan',ok:['jordan','imjordan'],x:'Johannes taufte Jesus im Jordan (Markus 1,9).'},
+{p:60,q:'Auf den Gesetzestafeln fehlt eine Zahl. Welche?',svg:tablets('VIII'),a:'VIII (8)',n:8,ok:['viii','acht'],x:'Die Tafeln zählen von I bis X. Nach VII kommt VIII – also 8.'},
+{p:55,q:'Wie oft kommt der Buchstabe L im Wort HALLELUJA vor?',a:'3-mal',n:3,ok:['drei','dreimal'],x:'HA-LL-E-L-UJA: dreimal.'},
+{p:50,q:'Wie viele Jahre zog das Volk Israel durch die Wüste?',a:'40',n:40,ok:['vierzig'],x:'Israel war 40 Jahre in der Wüste unterwegs (4. Mose 14,33).'},
+{p:45,q:'Die Waage ist im Gleichgewicht. Wie viele Fische wiegen so viel wie 2 Brote und 1 Fisch?',svg:scalesW([[['F','F'],['B']]]),a:'5',n:5,ok:['fünf'],x:'Ein Brot wiegt so viel wie 2 Fische. 2 Brote = 4 Fische, plus der eine Fisch = 5.'},
+{p:40,q:'Wie viele Silberlinge bekam Judas für seinen Verrat?',a:'30',n:30,ok:['dreißig'],x:'Judas bekam 30 Silberlinge (Matthäus 26,15).'},
+{p:35,q:'Karfreitag ist am 18. April. Jesus auferstand am dritten Tag. Welches Datum ist Ostersonntag?',a:'20. April',ok:['20april','2004','204','20'],x:'Freitag (18.) ist der erste Tag, Samstag (19.) der zweite, Sonntag (20.) der dritte Tag.'},
+{p:30,q:'Wie hieß der Bruder von Mose?',a:'Aaron',ok:['aaron','aron'],x:'Aaron war Moses Bruder und sein Sprecher vor dem Pharao (2. Mose 4).'},
+{p:25,q:'Welche dieser Personen lebte zuerst?',o:['Mose','David','Abraham','Daniel'],a:'Abraham',x:'Reihenfolge: Abraham, Mose, David, Daniel.'},
+{p:20,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl fehlt unten in der Mitte?',svg:pyramid([[41],['',''],[12,'?',7]]),a:'11',n:11,ok:['elf'],x:'Die Mitte zählt doppelt: oben = 12 + 2 × Mitte + 7. Also 41 = 19 + 2 × Mitte – die Mitte ist 11.'},
+{p:15,q:'Welcher Prophet fuhr in einem feurigen Wagen in den Himmel?',a:'Elia',ok:['elia','elija','elias'],x:'Elia wurde in einem feurigen Wagen in den Himmel geholt (2. Könige 2).'},
+{p:10,q:'Wie hieß der erste christliche Märtyrer, der wegen seines Glaubens gesteinigt wurde?',a:'Stephanus',ok:['stephanus','stefanus'],x:'Stephanus wurde gesteinigt (Apostelgeschichte 7).'},
+{p:5,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(3,3),a:'36',n:36,ok:['sechsunddreißig'],x:'Waagerecht gibt es 6 mögliche Abschnitte, senkrecht auch 6: 6 × 6 = 36.'},
+{p:1,q:'In welchem Buch der Bibel kommt das Wort „Gott“ kein einziges Mal vor?',a:'Ester (auch das Hohelied)',has:['ester','esther','hohelied','hoheslied'],x:'Im Buch Ester wird Gott nie beim Namen genannt – und trotzdem sieht man überall, wie er handelt. (Auch im Hohelied fehlt das Wort.)'}
+]},
+{name:'Christlich – Runde 3',short:'Runde 3',q:[
+{p:90,q:'Wie hieß die Mutter von Jesus?',a:'Maria',ok:['maria','mirjam'],x:'Maria war die Mutter Jesu (Lukas 1).'},
+{p:85,q:'Wie viele Quadrate siehst du insgesamt?',svg:crossSquares(),a:'5',n:5,ok:['fünf'],x:'Das Kreuz besteht aus 5 Quadraten – ein größeres Quadrat ergibt sich nicht.'},
+{p:80,q:'Welches Buch passt nicht in die Reihe?',o:['Matthäus','Markus','Mose','Johannes'],a:'Mose',x:'Matthäus, Markus und Johannes sind Evangelien im Neuen Testament – die Bücher Mose stehen im Alten Testament.'},
+{p:75,q:'Welches Zeichen gehört in das leere Feld?',svg:latin(['BFK','KBF','F?B']),o:SHAPE_OPTS,a:'Kreuz',x:'In jeder Zeile und jeder Spalte kommt jedes Zeichen genau einmal vor. Unten in der Mitte fehlt das Kreuz.'},
+{p:70,q:'Wie hieß der Garten, in dem Adam und Eva lebten?',a:'Eden',has:['eden'],x:'Der Garten Eden (1. Mose 2).'},
+{p:65,q:'Wie viele Buchstaben hat das Wort HALLELUJA?',a:'9',n:9,ok:['neun'],x:'H-A-L-L-E-L-U-J-A: 9 Buchstaben.'},
+{p:60,q:'Welchen Beruf hatten Petrus und sein Bruder Andreas?',a:'Fischer',has:['fisch'],x:'Sie waren Fischer am See Genezareth (Matthäus 4,18).'},
+{p:55,q:'Welche Zahl fehlt im letzten Dreieck?',svg:numTri([[3,4,5,12],[10,2,6,18],[7,1,'?',12]]),a:'4',n:4,ok:['vier'],x:'Die Zahl in der Mitte ist die Summe der Ecken: 3 + 4 + 5 = 12, 10 + 2 + 6 = 18, also 7 + 1 + 4 = 12.'},
+{p:50,q:'Wie hieß Paulus, bevor er Christ wurde?',a:'Saulus',ok:['saulus','saul'],x:'Saulus verfolgte die Christen, bis ihm Jesus vor Damaskus begegnete (Apostelgeschichte 9).'},
+{p:45,q:'Jesus sagt, man soll „siebzigmal siebenmal“ vergeben. Wie oft ist das ausgerechnet?',a:'490',n:490,x:'70 × 7 = 490 – Jesus meint: immer wieder, ohne zu zählen (Matthäus 18,22).'},
+{p:40,q:'In welchem Ort wuchs Jesus auf?',a:'Nazareth',ok:['nazareth','nazaret'],x:'Jesus wuchs in Nazareth in Galiläa auf (Lukas 2,39–40).'},
+{p:35,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['0','-','4','=','5']),a:'9 − 4 = 5',ok:['945'],x:'In der 0 wandert das Hölzchen links unten in die Mitte – aus der 0 wird eine 9: 9 − 4 = 5.'},
+{p:30,q:'Wie heißt der Hügel, auf dem Jesus gekreuzigt wurde?',a:'Golgatha',ok:['golgatha','golgota','golgotha','schädelstätte'],x:'Golgatha, die „Schädelstätte“ (Johannes 19,17).'},
+{p:25,q:'Rechne: die Nummer des Psalms „Der Herr ist mein Hirte“ plus die Anzahl der Evangelien.',a:'27',n:27,ok:['siebenundzwanzig'],x:'Psalm 23 + 4 Evangelien = 27.'},
+{p:20,q:'Wie hieß der Neffe von Abraham, der in Sodom wohnte?',a:'Lot',ok:['lot'],x:'Lot war Abrahams Neffe (1. Mose 12–19).'},
+{p:15,q:'Ein ganz normaler Spielwürfel. Wie viele Augen sind auf den drei Seiten, die du nicht siehst, zusammen?',svg:die(2,6,3),a:'10',n:10,ok:['zehn'],x:'Ein Würfel hat insgesamt 21 Augen. Sichtbar sind 2 + 6 + 3 = 11 – also bleiben 10.'},
+{p:10,q:'Wie viele Psalmen hat das Buch der Psalmen?',a:'150',n:150,x:'Das Buch der Psalmen hat 150 Psalmen.'},
+{p:5,q:'Wie viele Menschen sind laut Bibel nicht gestorben, sondern direkt von Gott weggenommen worden?',a:'2 (Henoch und Elia)',n:2,ok:['zwei'],x:'Henoch (1. Mose 5,24) und Elia (2. Könige 2,11).'},
+{p:1,q:'Wie alt wurde Methusalem, der älteste Mensch der Bibel?',a:'969 Jahre',n:969,x:'Methusalem wurde 969 Jahre alt (1. Mose 5,27).'}
+]},
+{name:'Christlich – Runde 4',short:'Runde 4',q:[
+{p:90,q:'Wie hieß der Mann von Maria, der Mutter Jesu?',a:'Josef',ok:['josef','joseph'],x:'Josef aus dem Haus David (Matthäus 1).'},
+{p:85,q:'Welches Zeichen gehört in das leere Feld?',svg:latin(['HKF','KF?','FHK']),o:SHAPE_OPTS,a:'Herz',x:'In jeder Zeile und jeder Spalte kommt jedes Zeichen genau einmal vor. Rechts in der Mitte fehlt das Herz.'},
+{p:80,q:'Wie viele Evangelien gibt es in der Bibel?',a:'4',n:4,ok:['vier'],x:'Matthäus, Markus, Lukas und Johannes.'},
+{p:75,q:'Was passt nicht in die Reihe?',o:['Gold','Weihrauch','Myrrhe','Silber'],a:'Silber',x:'Gold, Weihrauch und Myrrhe brachten die Weisen dem Jesuskind (Matthäus 2,11) – Silber nicht.'},
+{p:70,q:'Welches Zeichen setzte Gott nach der Sintflut als Versprechen in den Himmel?',a:'Regenbogen',has:['regenbogen','bogen'],x:'Den Regenbogen (1. Mose 9,13).'},
+{p:65,q:'Das linke Zahnrad dreht sich im Uhrzeigersinn. In welche Richtung dreht sich das rechte?',svg:gears(4),o:['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Gar nicht'],a:'Gegen den Uhrzeigersinn',x:'Jedes Zahnrad dreht andersherum als sein Nachbar: rechts, links, rechts, links.'},
+{p:60,q:'Welches Wunder tat Jesus auf der Hochzeit zu Kana?',a:'Er verwandelte Wasser in Wein',has:['wein'],x:'Jesus verwandelte Wasser in Wein (Johannes 2).'},
+{p:55,q:'Welche Stadt versteckt sich in diesen Buchstaben?<b class="big">R · E · J · I · C · H · O</b>',a:'Jericho',ok:['jericho'],x:'Richtig sortiert ergeben die Buchstaben JERICHO.'},
+{p:50,q:'Wie viele Tage regnete es bei der Sintflut?',a:'40 Tage',n:40,ok:['vierzig'],x:'40 Tage und 40 Nächte (1. Mose 7,12).'},
+{p:45,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],['',''],[5,2,12]]),a:'21',n:21,ok:['einundzwanzig'],x:'Mittlere Reihe: 5 + 2 = 7 und 2 + 12 = 14. Oben: 7 + 14 = 21. (5 Brote, 2 Fische, 12 Körbe!)'},
+{p:40,q:'Wie hieß die Schwester von Maria, die in Lukas 10 so viel in der Küche zu tun hatte?',a:'Martha',ok:['martha','marta'],x:'Martha diente, Maria hörte Jesus zu (Lukas 10,38–42).'},
+{p:35,q:'Heiligabend (24.12.) ist ein Montag. Welcher Wochentag ist Silvester (31.12.)?',a:'Montag',ok:['montag','mo'],x:'Zwischen dem 24. und dem 31. liegen genau 7 Tage – also wieder Montag.'},
+{p:30,q:'In welcher Sprache wurde das Neue Testament ursprünglich geschrieben?',a:'Griechisch',has:['griech'],x:'Das Neue Testament wurde auf Griechisch geschrieben.'},
+{p:25,q:'Wie groß ist der kleinere Winkel zwischen den beiden Zeigern?',svg:clock(5,0),a:'150°',n:150,x:'Zwischen zwei Stunden-Strichen liegen 30°. Von der 12 bis zur 5 sind es 5 × 30° = 150°.'},
+{p:20,q:'Wie viele Bücher hat die Bibel (Altes und Neues Testament, ohne Spätschriften)?',a:'66',n:66,ok:['sechsundsechzig'],x:'39 Bücher im Alten und 27 im Neuen Testament: 66.'},
+{p:15,q:'Welches Buch der Bibel hat die meisten Kapitel?',a:'Die Psalmen',has:['psalm'],x:'Die Psalmen mit 150 Kapiteln.'},
+{p:10,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['1','+','8','=','7']),a:'7 + 0 = 7',ok:['707'],x:'Das mittlere Hölzchen der 8 wandert über die 1 – aus der 8 wird eine 0, aus der 1 eine 7: 7 + 0 = 7.'},
+{p:5,q:'Wie viele Menschen waren in der Arche?',a:'8',n:8,ok:['acht'],x:'Noah, seine Frau, seine drei Söhne und deren drei Frauen (1. Petrus 3,20).'},
+{p:1,q:'Wie hießen die drei Söhne von Noah?',a:'Sem, Ham und Jafet',has:['jafet','japhet','jafeth','japheth'],x:'Sem, Ham und Jafet (1. Mose 6,10).'}
+]},
+{name:'Christlich – Runde 5',short:'Runde 5',q:[
+{p:90,q:'Wie viele Adventssonntage gibt es?',a:'4',n:4,ok:['vier'],x:'Vier Adventssonntage – darum hat der Adventskranz vier Kerzen.'},
+{p:85,q:'Welches Meer teilte sich, als Israel aus Ägypten floh?',a:'Das Rote Meer',has:['rot','schilf'],x:'Das Rote Meer (auch Schilfmeer genannt, 2. Mose 14).'},
+{p:80,q:'Wie viele Punkte gehören in das leere Feld?',svg:dotGrid([[2,2,4],[1,3,4],[3,2,0]]),a:'5',n:5,ok:['fünf'],x:'In jeder Zeile ist das dritte Feld die Summe der ersten beiden: 3 + 2 = 5.'},
+{p:75,q:'Wer wurde in die Löwengrube geworfen?',a:'Daniel',ok:['daniel'],x:'Daniel – und Gott verschloss den Löwen das Maul (Daniel 6).'},
+{p:70,q:'Im Gleichnis von den zehn Jungfrauen war die Hälfte klug. Wie viele waren töricht?',a:'5',n:5,ok:['fünf'],x:'Die Hälfte von 10 ist 5 (Matthäus 25).'},
+{p:65,q:'Wie hieß der Zöllner, der auf einen Baum kletterte, um Jesus zu sehen?',a:'Zachäus',ok:['zachäus','zachaeus','zacheus'],x:'Zachäus in Jericho (Lukas 19).'},
+{p:60,q:'Auf den Gesetzestafeln fehlt eine Zahl. Welche?',svg:tablets('IV'),a:'IV (4)',n:4,ok:['iv','vier'],x:'Die Tafeln zählen von I bis X. Nach III kommt IV – also 4.'},
+{p:55,q:'Welches Wort passt hinter alle drei Wörter?<b class="big">KIRCHEN · LOB · KINDER</b>',a:'Lied',has:['lied'],x:'Kirchenlied, Loblied, Kinderlied.'},
+{p:50,q:'Wie hieß die Frau von Abraham?',a:'Sara',ok:['sara','sarah','sarai'],x:'Sara (1. Mose 17,15).'},
+{p:45,q:'Welche dieser Personen lebte zuletzt?',o:['Elia','Paulus','Salomo','Josua'],a:'Paulus',x:'Reihenfolge: Josua, Salomo, Elia – Paulus lebte erst nach Jesus.'},
+{p:40,q:'Beide Waagen sind im Gleichgewicht. Wie viele Fische wiegen so viel wie ein Herz?',svg:scalesW([[['F','F','F'],['B']],[['B','B'],['H']]]),a:'6',n:6,ok:['sechs'],x:'Ein Brot wiegt so viel wie 3 Fische. Ein Herz wiegt so viel wie 2 Brote – also wie 6 Fische.'},
+{p:35,q:'Wie hieß der erste König Israels?',a:'Saul',ok:['saul'],x:'Saul wurde von Samuel zum ersten König gesalbt (1. Samuel 10).'},
+{p:30,q:'Welcher dieser Namen ergibt rückwärts gelesen wieder denselben Namen?',o:['Hanna','Maria','Eva','Rut'],a:'Hanna',x:'H-A-N-N-A ist vorwärts und rückwärts gleich.'},
+{p:25,q:'Was war die letzte der zehn Plagen in Ägypten?',a:'Der Tod der Erstgeborenen',has:['erstgeb','erstgeburt'],x:'Der Tod aller Erstgeborenen (2. Mose 12) – danach ließ der Pharao Israel ziehen.'},
+{p:20,q:'Drei Figuren sind dieselbe, nur gedreht. Welche ist anders?',svg:figs([[0,0],[0,1],[0,2],[1,2]],['rotate(90)','rotate(180)','rotate(270)','scale(-1 1)']),o:['A','B','C','D'],a:'D',x:'D ist gespiegelt. Egal wie man sie dreht, sie passt nie genau auf die anderen.'},
+{p:15,q:'Wie hieß der Vater von Johannes dem Täufer?',a:'Zacharias',ok:['zacharias','sacharja'],x:'Der Priester Zacharias (Lukas 1).'},
+{p:10,q:'Wie oft umrundeten die Israeliten die Stadt Jericho insgesamt?',a:'13-mal',n:13,ok:['dreizehn','dreizehnmal'],x:'Sechs Tage lang je einmal, am siebten Tag siebenmal: 6 + 7 = 13 (Josua 6).'},
+{p:5,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['0','+','7','=','1']),a:'8 − 7 = 1',ok:['871'],x:'Das senkrechte Hölzchen vom Plus wandert in die Mitte der 0 – aus der 0 wird eine 8, aus dem Plus ein Minus: 8 − 7 = 1.'},
+{p:1,q:'Wie viele Bücher hat das Alte Testament (Lutherbibel, ohne Spätschriften)?',a:'39',n:39,ok:['neununddreißig'],x:'Das Alte Testament hat 39 Bücher.'}
+]},
+{name:'Christlich – Runde 6',short:'Runde 6',q:[
+{p:90,q:'Welches Fest feiern wir zur Geburt von Jesus?',a:'Weihnachten',has:['weihnacht'],x:'An Weihnachten feiern wir die Geburt Jesu.'},
+{p:85,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],['',''],[1,2,3]]),a:'8',n:8,ok:['acht'],x:'Mittlere Reihe: 1 + 2 = 3 und 2 + 3 = 5. Oben: 3 + 5 = 8.'},
+{p:80,q:'Wie heißt das erste Buch der Bibel?',a:'1. Mose (Genesis)',has:['mose','genesis'],x:'Das 1. Buch Mose, auch Genesis genannt.'},
+{p:75,q:'Auf welchen Wochentag fällt Ostern immer?',a:'Sonntag',ok:['sonntag','so'],x:'Ostern ist immer ein Sonntag – Jesus ist am ersten Tag der Woche auferstanden.'},
+{p:70,q:'Wie heißt das letzte Buch der Bibel?',a:'Die Offenbarung',has:['offenbarung','apokalypse'],x:'Die Offenbarung des Johannes.'},
+{p:65,q:'Jesus speiste 5000 Männer mit 5 Broten. Wie viele Männer kamen rechnerisch auf ein Brot?',a:'1000',n:1000,ok:['tausend'],x:'5000 : 5 = 1000 – und alle wurden satt!'},
+{p:60,q:'Welcher Jünger zweifelte, bis er Jesu Wunden selbst sah?',a:'Thomas',ok:['thomas'],x:'Thomas (Johannes 20,24–29).'},
+{p:55,q:'Welches Zeichen gehört in das leere Feld?',svg:latin(['FKB','BFK','K?F']),o:SHAPE_OPTS,a:'Brot',x:'In jeder Zeile und jeder Spalte kommt jedes Zeichen genau einmal vor. Unten in der Mitte fehlt das Brot.'},
+{p:50,q:'Welche Stadt versteckt sich in diesen Buchstaben?<b class="big">A · L · E · M · J · E · R · U · S</b>',a:'Jerusalem',ok:['jerusalem'],x:'Richtig sortiert ergeben die Buchstaben JERUSALEM.'},
+{p:45,q:'Welcher Vogel brachte Noah ein frisches Ölblatt?',a:'Eine Taube',has:['taube'],x:'Die Taube kam mit einem Ölblatt im Schnabel zurück (1. Mose 8,11).'},
+{p:40,q:'Welches Fest liegt immer genau sieben Wochen nach Ostersonntag?',a:'Pfingsten',has:['pfingst'],x:'Pfingsten – das griechische Wort bedeutet „der fünfzigste (Tag)“.'},
+{p:35,q:'Ein ganz normaler Spielwürfel. Wie viele Augen sind auf den drei Seiten, die du nicht siehst, zusammen?',svg:die(4,5,6),a:'6',n:6,ok:['sechs'],x:'Ein Würfel hat insgesamt 21 Augen. Sichtbar sind 4 + 5 + 6 = 15 – also bleiben 6.'},
+{p:30,q:'Was bedeutet das Wort „Evangelium“?',a:'Gute (frohe) Nachricht',has:['gut','froh','botschaft','nachricht'],x:'Evangelium heißt „gute Nachricht“ oder „frohe Botschaft“.'},
+{p:25,q:'Auf welchen Wochentag fällt Christi Himmelfahrt immer?',a:'Donnerstag',ok:['donnerstag','do'],x:'Himmelfahrt ist 40 Tage nach Ostern (Ostersonntag mitgezählt) – immer ein Donnerstag.'},
+{p:20,q:'Wie viele Thesen veröffentlichte Martin Luther im Jahr 1517?',a:'95',n:95,ok:['fünfundneunzig'],x:'Die 95 Thesen – der Beginn der Reformation.'},
+{p:15,q:'Du siehst eine Uhr ohne Zahlen im Spiegel. Wie spät ist es wirklich?',svg:clock(7,0),a:'5 Uhr',n:5,ok:['fünf','fünfuhr','17','17uhr','1700'],x:'Der Spiegel vertauscht links und rechts. Der kurze Zeiger steht im Spiegel auf der 7 – in Wirklichkeit also auf der 5.'},
+{p:10,q:'Wie hieß der Hohepriester, vor den Jesus nach seiner Verhaftung gebracht wurde?',a:'Kaiphas',ok:['kaiphas','kajaphas','kaiaphas','kaifas'],x:'Kaiphas (Matthäus 26,57).'},
+{p:5,q:'Wie viele Weise aus dem Morgenland kamen laut Bibel zu Jesus?',a:'Das steht nicht in der Bibel',has:['nicht','unbekannt','keine','weißman','weissman'],x:'Die Bibel nennt keine Zahl. Auf „drei“ kommt man nur wegen der drei Geschenke (Matthäus 2).'},
+{p:1,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['1','-','6','=','7']),a:'7 − 6 = 1',ok:['761'],x:'Das obere Hölzchen der 7 wandert hinüber auf die 1 vorne – aus der 1 wird eine 7 und aus der 7 eine 1: 7 − 6 = 1.'}
+]},
+{name:'Christlich – Runde 7',short:'Runde 7',q:[
+{p:90,q:'Wie viele Jünger berief Jesus?',a:'12',n:12,ok:['zwölf'],x:'Jesus berief zwölf Jünger (Markus 3).'},
+{p:85,q:'Welche Person passt nicht in die Reihe?',o:['Adam','Eva','Kain','Petrus'],a:'Petrus',x:'Adam, Eva und Kain kommen ganz am Anfang des Alten Testaments vor – Petrus im Neuen.'},
+{p:80,q:'Welches Zeichen gehört in das leere Feld?',svg:latin(['KHB','HBK','BK?']),o:SHAPE_OPTS,a:'Herz',x:'In jeder Zeile und jeder Spalte kommt jedes Zeichen genau einmal vor. Unten rechts fehlt das Herz.'},
+{p:75,q:'Welcher Sohn Jakobs wurde von seinen Brüdern nach Ägypten verkauft?',a:'Josef',ok:['josef','joseph'],x:'Josef (1. Mose 37).'},
+{p:70,q:'Wer hatte große Kraft, solange seine Haare nicht geschnitten wurden?',a:'Simson',ok:['simson','samson'],x:'Simson (Richter 16).'},
+{p:65,q:'Im Gleichnis bekam ein Diener 5 Talente, einer 2 und einer 1. Wie viele Talente waren es zusammen?',a:'8',n:8,ok:['acht'],x:'5 + 2 + 1 = 8 (Matthäus 25).'},
+{p:60,q:'Wohin floh Josef mit Maria und dem Jesuskind?',a:'Nach Ägypten',has:['ägypt','aegypt'],x:'Nach Ägypten, um vor Herodes sicher zu sein (Matthäus 2,13).'},
+{p:55,q:'Welche Zahl fehlt im letzten Dreieck?',svg:numTri([[2,2,3,12],[1,4,5,20],[2,3,'?',30]]),a:'5',n:5,ok:['fünf'],x:'Die Zahl in der Mitte ist das Produkt der Ecken: 2 × 2 × 3 = 12, 1 × 4 × 5 = 20, also 2 × 3 × 5 = 30.'},
+{p:50,q:'Welche Stadt fiel, nachdem Israel sie sieben Tage lang umrundet hatte?',a:'Jericho',ok:['jericho'],x:'Die Mauern von Jericho fielen (Josua 6).'},
+{p:45,q:'Welches Wort passt hinter alle drei Wörter?<b class="big">KIRCH · GLOCKEN · LEUCHT</b>',a:'Turm',has:['turm'],x:'Kirchturm, Glockenturm, Leuchtturm.'},
+{p:40,q:'Wer schrieb die meisten Briefe im Neuen Testament?',a:'Paulus',ok:['paulus'],x:'Paulus – 13 Briefe tragen seinen Namen.'},
+{p:35,q:'Beide Waagen sind im Gleichgewicht. Wie viele Fische wiegen so viel wie ein Kreuz?',svg:scalesW([[['B'],['F','F']],[['K'],['B','F']]]),a:'3',n:3,ok:['drei'],x:'Ein Brot wiegt so viel wie 2 Fische. Kreuz = Brot + Fisch = 2 + 1 = 3 Fische.'},
+{p:30,q:'Auf welchem Berg bekam Mose die Zehn Gebote?',a:'Sinai',has:['sinai','horeb'],x:'Auf dem Berg Sinai (2. Mose 19–20).'},
+{p:25,q:'Kain, Abel und Set sind Söhne von Adam und Eva. Wer von ihnen wurde als Dritter geboren?',a:'Set',ok:['set','seth'],x:'Set wurde nach Abels Tod geboren (1. Mose 4,25).'},
+{p:20,q:'Wer „wusch seine Hände in Unschuld“, bevor Jesus gekreuzigt wurde?',a:'Pilatus',ok:['pilatus','pontiuspilatus'],x:'Pontius Pilatus (Matthäus 27,24).'},
+{p:15,q:'Rechne: Anzahl der Söhne Jakobs mal Anzahl der Plagen in Ägypten minus Anzahl der Gebote.',a:'110',n:110,x:'12 × 10 − 10 = 110.'},
+{p:10,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['0','+','3','=','9']),a:'6 + 3 = 9',ok:['639'],x:'In der 0 wandert das Hölzchen rechts oben in die Mitte – aus der 0 wird eine 6: 6 + 3 = 9.'},
+{p:5,q:'Wer begleitete Paulus auf seiner ersten Missionsreise?',a:'Barnabas',has:['barnabas'],x:'Barnabas (Apostelgeschichte 13).'},
+{p:1,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(4,4),a:'100',n:100,ok:['hundert'],x:'Waagerecht gibt es 10 mögliche Abschnitte, senkrecht auch 10: 10 × 10 = 100.'}
+]},
+{name:'Christlich – Runde 8',short:'Runde 8',q:[
+{p:90,q:'Was feiern Christen an Ostern?',a:'Die Auferstehung von Jesus',has:['auferst','lebt'],x:'An Ostern feiern wir, dass Jesus von den Toten auferstanden ist.'},
+{p:85,q:'Wer verleugnete Jesus dreimal?',a:'Petrus',ok:['petrus','simonpetrus'],x:'Petrus – bevor der Hahn krähte (Lukas 22).'},
+{p:80,q:'Ein Hirte hat 100 Schafe. Eins läuft weg, er sucht und findet es. Wie viele Schafe hat er jetzt?',a:'100',n:100,ok:['hundert'],x:'Er hat wieder alle 100 (Lukas 15).'},
+{p:75,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl gehört ganz nach oben?',svg:pyramid([['?'],['',''],[6,1,3]]),a:'11',n:11,ok:['elf'],x:'Mittlere Reihe: 6 + 1 = 7 und 1 + 3 = 4. Oben: 7 + 4 = 11.'},
+{p:70,q:'Wer taufte Jesus?',a:'Johannes der Täufer',has:['johannes'],x:'Johannes der Täufer (Matthäus 3).'},
+{p:65,q:'Am wievielten Tag nach seinem Tod ist Jesus auferstanden?',a:'Am dritten Tag',n:3,ok:['drei'],has:['dritt'],x:'„Am dritten Tag auferstanden von den Toten“ (1. Korinther 15,4).'},
+{p:60,q:'Welche Person passt nicht in die Reihe?',o:['Petrus','Andreas','Jakobus','Paulus'],a:'Paulus',x:'Petrus, Andreas und Jakobus gehörten zu den zwölf Jüngern – Paulus nicht.'},
+{p:55,q:'Auf den Gesetzestafeln fehlt eine Zahl. Welche?',svg:tablets('IX'),a:'IX (9)',n:9,ok:['ix','neun'],x:'Die Tafeln zählen von I bis X. Zwischen VIII und X steht IX – also 9.'},
+{p:50,q:'Welche drei Geschenke brachten die Weisen dem Jesuskind?',a:'Gold, Weihrauch und Myrrhe',has:['myrrhe','weihrauch'],x:'Gold, Weihrauch und Myrrhe (Matthäus 2,11).'},
+{p:45,q:'Wie hieß der römische Kaiser, der zur Zeit von Jesu Geburt eine Volkszählung anordnete?',a:'Augustus',has:['augustus'],x:'Kaiser Augustus (Lukas 2,1).'},
+{p:40,q:'Ein ganz normaler Spielwürfel. Wie viele Augen sind auf den drei Seiten, die du nicht siehst, zusammen?',svg:die(1,3,5),a:'12',n:12,ok:['zwölf'],x:'Ein Würfel hat insgesamt 21 Augen. Sichtbar sind 1 + 3 + 5 = 9 – also bleiben 12.'},
+{p:35,q:'Welches Fest feierten Jesus und seine Jünger beim letzten Abendmahl?',a:'Das Passafest',has:['passa','pascha','passah','pessach'],x:'Das Passafest (Lukas 22).'},
+{p:30,q:'Welcher Feiertag kommt im Kirchenjahr als Nächstes nach Ostern?',o:['Pfingsten','Christi Himmelfahrt','Advent','Karfreitag'],a:'Christi Himmelfahrt',x:'Erst Himmelfahrt (40 Tage nach Ostern), dann Pfingsten.'},
+{p:25,q:'Wie hieß der Bruder von Maria und Martha, den Jesus vom Tod auferweckte?',a:'Lazarus',ok:['lazarus'],x:'Lazarus aus Betanien (Johannes 11).'},
+{p:20,q:'Das linke Zahnrad dreht sich im Uhrzeigersinn. In welche Richtung dreht sich das rechte?',svg:gears(6),o:['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Gar nicht'],a:'Gegen den Uhrzeigersinn',x:'Jedes Zahnrad dreht andersherum als sein Nachbar. Bei 6 Zahnrädern dreht das letzte gegen den Uhrzeigersinn.'},
+{p:15,q:'Ostersonntag ist am 20. April. Pfingstsonntag ist genau sieben Wochen später. An welchem Datum?',a:'8. Juni',ok:['8juni','86','0806','086','806','8062026'],x:'7 Wochen = 49 Tage. Vom 20. April sind es 10 Tage bis 30. April, dann 31 im Mai – bleiben 8: der 8. Juni.'},
+{p:10,q:'Welcher Jünger war vorher Zöllner?',a:'Matthäus (Levi)',has:['matth','levi'],x:'Matthäus, auch Levi genannt (Matthäus 9,9).'},
+{p:5,q:'Wie viele Quadrate siehst du insgesamt?',svg:gridWH(5,5),a:'55',n:55,ok:['fünfundfünfzig'],x:'25 kleine, 16 aus 2 × 2, 9 aus 3 × 3, 4 aus 4 × 4 und das große: 25 + 16 + 9 + 4 + 1 = 55.'},
+{p:1,q:'Wie viele „Früchte des Geistes“ zählt Paulus in Galater 5 auf?',a:'9',n:9,ok:['neun'],x:'Liebe, Freude, Friede, Geduld, Freundlichkeit, Güte, Treue, Sanftmut, Keuschheit – neun (Galater 5,22–23).'}
+]},
+{name:'Christlich – Runde 9',short:'Runde 9',q:[
+{p:90,q:'Wie hieß der Riese, den David besiegte?',a:'Goliat',ok:['goliat','goliath'],x:'Goliat aus Gat (1. Samuel 17).'},
+{p:85,q:'Matthäus, Markus, Lukas und Johannes nennt man …?',a:'Evangelisten',has:['evangel'],x:'Die vier Evangelisten.'},
+{p:80,q:'Welches Tier sprach im Garten Eden mit Eva?',a:'Die Schlange',has:['schlange'],x:'Die Schlange (1. Mose 3).'},
+{p:75,q:'Welches Zeichen gehört in das leere Feld?',svg:latin(['FBH','H?B','BHF']),o:SHAPE_OPTS,a:'Fisch',x:'In jeder Zeile und jeder Spalte kommt jedes Zeichen genau einmal vor. In der Mitte fehlt der Fisch.'},
+{p:70,q:'Die Bibel hat 66 Bücher, das Neue Testament davon 27. Wie viele hat das Alte Testament?',a:'39',n:39,ok:['neununddreißig'],x:'66 − 27 = 39.'},
+{p:65,q:'Wie hieß der Sohn von Abraham und Sara?',a:'Isaak',ok:['isaak','isaac'],x:'Isaak (1. Mose 21).'},
+{p:60,q:'Wie viele Punkte gehören in das leere Feld?',svg:dotGrid([[3,1,4],[2,2,4],[1,5,0]]),a:'6',n:6,ok:['sechs'],x:'In jeder Zeile ist das dritte Feld die Summe der ersten beiden: 1 + 5 = 6.'},
+{p:55,q:'Welcher Jünger ging Jesus auf dem Wasser entgegen?',a:'Petrus',ok:['petrus'],x:'Petrus – bis er Angst bekam und zu sinken begann (Matthäus 14).'},
+{p:50,q:'Welches Wort passt hinter alle drei Wörter?<b class="big">OSTER · WEIHNACHTS · PFINGST</b>',a:'Fest (auch: Ferien)',has:['fest','ferien','sonntag','feiertag'],x:'Osterfest, Weihnachtsfest, Pfingstfest – oder Osterferien, Weihnachtsferien, Pfingstferien.'},
+{p:45,q:'Wie viele Brote hatte der Junge bei der Speisung der 5000?',a:'5',n:5,ok:['fünf'],x:'Fünf Gerstenbrote und zwei Fische (Johannes 6,9).'},
+{p:40,q:'Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl fehlt unten in der Mitte?',svg:pyramid([[16],['',''],[2,'?',4]]),a:'5',n:5,ok:['fünf'],x:'Die Mitte zählt doppelt: oben = 2 + 2 × Mitte + 4. Also 16 = 6 + 2 × Mitte – die Mitte ist 5.'},
+{p:35,q:'Wie hieß der Vater von Josef, der nach Ägypten verkauft wurde?',a:'Jakob (Israel)',has:['jakob','israel'],x:'Jakob, der auch Israel genannt wurde (1. Mose 37).'},
+{p:30,q:'Beide Waagen sind im Gleichgewicht. Wie viele Fische wiegen so viel wie ein Kreuz?',svg:scalesW([[['K','K'],['B']],[['B','B'],['F','F','F','F']]]),a:'1',n:1,ok:['eins','einer','ein'],x:'2 Brote wiegen so viel wie 4 Fische – ein Brot also wie 2 Fische. 2 Kreuze wiegen so viel wie ein Brot – ein Kreuz also wie 1 Fisch.'},
+{p:25,q:'Für welches Essen verkaufte Esau sein Erstgeburtsrecht?',a:'Ein Linsengericht',has:['linse'],x:'Für ein Linsengericht (1. Mose 25,34).'},
+{p:20,q:'Psalm 117 ist der kürzeste Psalm, Psalm 119 der längste. Wie viele Psalmen liegen dazwischen?',a:'1',n:1,ok:['eins','einer'],x:'Nur einer – Psalm 118.'},
+{p:15,q:'Wie hieß die Schwiegermutter von Rut?',a:'Noomi',ok:['noomi','naomi'],x:'Noomi (Rut 1).'},
+{p:10,q:'Lege genau ein Streichholz um, sodass die Rechnung stimmt. Wie lautet sie dann?',svg:matches(['0','-','8','=','2']),a:'8 − 6 = 2',ok:['862'],x:'Das Hölzchen rechts oben an der 8 wandert in die Mitte der 0 – aus der 0 wird eine 8 und aus der 8 eine 6: 8 − 6 = 2.'},
+{p:5,q:'Wie alt war Abraham, als sein Sohn Isaak geboren wurde?',a:'100 Jahre',n:100,ok:['hundert'],x:'Abraham war 100 Jahre alt (1. Mose 21,5).'},
+{p:1,q:'Wie viele Tiere von jeder reinen Tierart sollte Noah mit in die Arche nehmen?',a:'Je sieben (sieben Paare)',n:7,ok:['14','vierzehn'],has:['sieben'],x:'„Von allen reinen Tieren nimm zu dir je sieben und sieben, das Männchen und sein Weibchen“ (1. Mose 7,2). Von den unreinen nur je ein Paar.'}
+]},
+{name:'Christlich – Runde 10',short:'Runde 10',q:[
+{p:90,q:'An welchem Tag im Dezember ist Heiligabend?',a:'Am 24. Dezember',n:24,ok:['vierundzwanzig'],x:'Heiligabend ist am 24. Dezember.'},
+{p:85,q:'Wie hieß der Sohn von Adam und Eva, der seinen Bruder Abel erschlug?',a:'Kain',ok:['kain'],x:'Kain (1. Mose 4).'},
+{p:80,q:'Wie spät zeigt diese Uhr?',svg:clock(3,0),a:'3 Uhr',n:3,ok:['15','15uhr','drei','dreiuhr','1500'],x:'Der kurze Zeiger steht auf der 3, der lange auf der 12. Übrigens: Jesus starb „um die neunte Stunde“ – nach unserer Zeit etwa 15 Uhr.'},
+{p:75,q:'Welcher König schrieb viele Psalmen?',a:'David',ok:['david','königdavid'],x:'König David – viele Psalmen tragen seinen Namen.'},
+{p:70,q:'Welche Stadt versteckt sich in diesen Buchstaben?<b class="big">L · E · H · M · E · T · E · B · H</b>',a:'Bethlehem',ok:['bethlehem','betlehem'],x:'Richtig sortiert ergeben die Buchstaben BETHLEHEM.'},
+{p:65,q:'Jesus nennt das wichtigste Gebot. Wen sollen wir von ganzem Herzen lieben?',a:'Gott (und den Nächsten wie uns selbst)',has:['gott','herr'],x:'„Du sollst den Herrn, deinen Gott, lieben von ganzem Herzen …“ und „deinen Nächsten wie dich selbst“ (Markus 12,30–31).'},
+{p:60,q:'Wie hieß der Engel, der Maria die Geburt Jesu ankündigte?',a:'Gabriel',ok:['gabriel','engelgabriel'],x:'Der Engel Gabriel (Lukas 1,26).'},
+{p:55,q:'Wie viele Punkte gehören in das leere Feld?',svg:dotGrid([[1,1,2],[2,1,3],[3,2,0]]),a:'5',n:5,ok:['fünf'],x:'In jeder Zeile ist das dritte Feld die Summe der ersten beiden: 3 + 2 = 5.'},
+{p:50,q:'Welches Buch passt nicht in die Reihe?',o:['Psalmen','Sprüche','Prediger','Apostelgeschichte'],a:'Apostelgeschichte',x:'Psalmen, Sprüche und Prediger stehen im Alten Testament – die Apostelgeschichte im Neuen.'},
+{p:45,q:'Welchen Beruf hatte Josef, der Mann von Maria?',a:'Zimmermann',has:['zimmer','tischler','handwerk','bau'],x:'Josef war Zimmermann (Matthäus 13,55).'},
+{p:40,q:'Wie viele Tage liegen zwischen Karfreitag und Ostersonntag (die beiden Tage selbst nicht mitgezählt)?',a:'1 (Karsamstag)',n:1,ok:['eins','einer','karsamstag','samstag'],x:'Nur ein Tag: der Karsamstag.'},
+{p:35,q:'Drei Figuren sind dieselbe, nur gedreht. Welche ist anders?',svg:figs([[0,0],[1,0],[0,1],[1,1],[0,2]],['rotate(90)','rotate(180)','scale(-1 1)','rotate(270)']),o:['A','B','C','D'],a:'C',x:'C ist gespiegelt. Egal wie man sie dreht, sie passt nie genau auf die anderen.'},
+{p:30,q:'In welcher Sprache wurde der größte Teil des Alten Testaments geschrieben?',a:'Hebräisch',has:['hebr'],x:'Auf Hebräisch – einige Teile auf Aramäisch.'},
+{p:25,q:'Rechne: Anzahl der Bücher im Neuen Testament minus Anzahl der Jünger Jesu.',a:'15',n:15,ok:['fünfzehn'],x:'27 − 12 = 15.'},
+{p:20,q:'Wer wurde zur Salzsäule, weil sie sich umdrehte?',a:'Die Frau von Lot',has:['lot'],x:'Lots Frau (1. Mose 19,26).'},
+{p:15,q:'Welche Zahl fehlt im letzten Dreieck?',svg:numTri([[1,1,4,8],[2,3,2,10],[3,2,'?',15]]),a:'3',n:3,ok:['drei'],x:'Die beiden oberen Ecken zusammengezählt, mal die rechte Ecke: (1 + 1) × 4 = 8, (2 + 3) × 2 = 10, also (3 + 2) × 3 = 15.'},
+{p:10,q:'„Also hat Gott die Welt geliebt …“ – wo steht dieser Vers? (Buch, Kapitel, Vers)',a:'Johannes 3,16',has:['316'],x:'Johannes 3,16.'},
+{p:5,q:'Wie viele Rechtecke siehst du insgesamt? (Quadrate zählen auch als Rechtecke.)',svg:gridWH(4,2),a:'30',n:30,ok:['dreißig'],x:'Waagerecht gibt es 10 mögliche Abschnitte, senkrecht 3: 10 × 3 = 30.'},
+{p:1,q:'Welcher Psalm ist der längste Psalm der Bibel?',a:'Psalm 119',n:119,x:'Psalm 119 mit 176 Versen.'}
+]}
+);
 let Q=SETS[0].q;
 const TOP='prozentquiz-lk7/v3/',HK='pq-host-v3',PK='pq-player-v2';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
@@ -524,7 +758,7 @@ function lobbyView(){
   <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
   <div class="card lobbyside"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
-  <label for="qset" style="margin-top:22px">Runde</label><select id="qset">${SETS.map((x,k)=>`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  <label for="qset" style="margin-top:22px">Runde</label><select id="qset">${[['Knobel-Quiz',x=>!x.name.startsWith('Christlich')],['Christliches Quiz',x=>x.name.startsWith('Christlich')]].map(([g,f])=>`<optgroup label="${g}">`+SETS.map((x,k)=>f(x)?`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.short||x.name)}</option>`:'').join('')+'</optgroup>').join('')}</select>
   <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
