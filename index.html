@@ -110,8 +110,8 @@ body:not(.host) #app.stack{--gap:16px}
 #app.stack .card{display:flex;flex-direction:column;gap:14px}
 #app.stack .card>*{margin:0!important}
 .dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(2,3,8,.72);backdrop-filter:blur(4px)}.dlg[hidden]{display:none}.dlg .card{max-width:520px;background:#11162c}
-.lobbyside{display:flex;flex-direction:column}.notes{flex:1;display:flex;flex-direction:column}
-textarea#notes{flex:1;width:100%;min-height:180px;margin-top:8px;background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+.lobbyside{display:flex;flex-direction:column}.lobbyleft{display:flex;flex-direction:column}.pair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:20px}.joincard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}.notes{flex:1;display:flex;flex-direction:column}
+textarea#notes{flex:1;width:100%;min-height:80px;margin-top:8px;background:rgba(255,255,255,.96);color:#111;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
@@ -763,12 +763,11 @@ function hostTick(){if(!S||S.phase!=='q')return;
 function lobbyView(){
   const url=joinUrl(S.code),file=location.protocol==='file:';
   const st=net==='online'?'<div class="toast good" style="margin:0 0 6px">Bereit – Handys können beitreten</div>':net==='nolib'?'<div class="warn">Die Verbindungs-Bibliothek konnte nicht geladen werden. Ist das Gerät online?</div>':net==='slow'?'<div class="warn">Kein Nachrichtenserver erreichbar. Prüfe die Internetverbindung. <button class="sec" type="button" data-act="renet">Neu verbinden</button></div>':'<div class="note">Verbinde mit dem Server …</div>';
-  return `<div class="grid2"><div><h1>Prozent-Quiz</h1><p class="lead">19 Knobelfragen von 90 % bis 1 %. Alle antworten auf dem Handy – wer falsch liegt, ist raus.</p>
-  <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
+  return `<div class="grid2"><div class="lobbyleft"><h1>Prozent-Quiz</h1><p class="lead">19 Knobelfragen von 90 % bis 1 %. Alle antworten auf dem Handy – wer falsch liegt, ist raus.</p>
+  <div class="card center joincard"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
   <div class="card lobbyside"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
-  <label for="qtype" style="margin-top:22px">Quiz-Art</label><select id="qtype">${QTYPES.map((t,k)=>`<option value="${k}"${k===typeOf(S.set||0)?' selected':''}>${t.label}</option>`).join('')}</select>
-  <label for="qset" style="margin-top:16px">Runde</label><select id="qset">${SETS.map((x,k)=>typeOf(k)===typeOf(S.set||0)?`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.short||x.name)}</option>`:'').join('')}</select>
+  <div class="pair"><div><label for="qtype">Quiz-Art</label><select id="qtype">${QTYPES.map((t,k)=>`<option value="${k}"${k===typeOf(S.set||0)?' selected':''}>${t.label}</option>`).join('')}</select></div><div><label for="qset">Runde</label><select id="qset">${SETS.map((x,k)=>typeOf(k)===typeOf(S.set||0)?`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.short||x.name)}</option>`:'').join('')}</select></div></div>
   <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
