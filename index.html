@@ -794,7 +794,7 @@ function countView(){const q=Q[S.i],act=active(),outN=outCount(),jk=act.filter(p
   <p class="lead"${hide}>Noch im Spiel: <b>${act.length-outN}</b> von ${S.players.length}${jk?` · ${jk} mit Joker weiter`:''}</p>
   <div class="row"${hide}>${done?'<button class="go" type="button" data-act="showans" data-primary>Antwort zeigen</button>':'<button class="go" type="button" disabled>Antwort zeigen</button>'}</div></div>${ladder(S.i)}`}
 function runCount(){if(!cntAnim||cntAnim.started||cntAnim.done)return;cntAnim.started=true;
-  const target=outCount(),max=Math.max(5,active().length),me=cntAnim;
+  const target=outCount(),max=active().length,me=cntAnim;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){me.done=true;setTimeout(hostRender,0);return}
   let t=0,last=-1;const T=5000;
   const step=()=>{if(cntAnim!==me||S.phase!=='count')return;const el=document.getElementById('cnum');
