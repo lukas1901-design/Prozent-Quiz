@@ -100,6 +100,7 @@ body.host .fig svg{height:40vh;width:auto;max-width:100%;margin:0 auto}
 body.host[data-ph=reveal] .fig svg{height:24vh}
 body.host[data-ph=reveal] .opts{margin:6px 0 12px}
 body.host[data-ph=reveal] .opt{padding:10px 14px;min-height:0}
+.opts.letters{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}.opts.letters .opt{text-align:center;font-size:34px;min-height:84px}.opts.letters .opt i{margin:0}
 .opts.withimg{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .opts.withimg .opt{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .opt .oimg{display:block;max-width:100%;max-height:120px;border-radius:10px;background:#fff}
@@ -717,8 +718,8 @@ const saveNotes=v=>{try{localStorage.setItem(NK,v)}catch(e){}};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
-const optIn=(q,o,k)=>{const im=q.oi&&safeImg(q.oi[k]);return `<i>${'ABCDE'[k]}</i>`+(im?`<img class="oimg" src="${im}" alt="Bild ${'ABCDE'[k]}">`:'')+(im&&o==='Bild '+'ABCDE'[k]?'':`<span>${esc(o)}</span>`)};
-const optCls=q=>q.oi&&q.oi.some(Boolean)?'opts withimg':'opts';
+const optIn=(q,o,k)=>{if(q.ol)return `<i>${'ABCDE'[k]}</i>`+(q.ol[k]?`<span>${esc(q.ol[k])}</span>`:'');const im=q.oi&&safeImg(q.oi[k]);return `<i>${'ABCDE'[k]}</i>`+(im?`<img class="oimg" src="${im}" alt="Bild ${'ABCDE'[k]}">`:'')+(im&&o==='Bild '+'ABCDE'[k]?'':`<span>${esc(o)}</span>`)};
+const optCls=q=>q.ol?(q.ol.some(Boolean)?'opts':'opts letters'):q.oi&&q.oi.some(Boolean)?'opts withimg':'opts';
 function check(q,v){if(v==null||v==='')return false;
   if(q.o)return v===q.a;
   const n=norm(v);if(q.ok&&q.ok.includes(n))return true;if(q.has&&[].concat(q.has).some(h=>n.includes(h)))return true;
@@ -780,8 +781,8 @@ function hostData(d){
     if(S.phase!=='q'||S.lock||p.joker||(p.out&&!S.keep))return;
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
-  if(cs&&cs.custom&&Q[S.i]&&['intro','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);(q.oi||[]).forEach((u,j)=>{if(u)im.push([j,u])});
-    o.cq={k:key,p:q.p,q:q.q,o:q.o||null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
+  if(cs&&cs.custom&&Q[S.i]&&['intro','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);
+    o.cq={k:key,p:q.p,q:q.q,o:q.o||null,ol:q.oi?q.o.map((v,j)=>q.oi[j]&&v==='Bild '+'ABCDE'[j]?'':v):null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
@@ -931,7 +932,7 @@ function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
     if(!c&&key&&PCACHE._asked!==key){PCACHE._asked=key;if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}
     if(c&&Object.values(c.imgs).filter(Boolean).length<(c.ni||0)&&Date.now()-c.t>5000&&c.tries<3){c.tries++;c.t=Date.now();if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}}
   else Q=(SETS[d.set]||SETS[0]).q;if(!G||G.i!==d.i||G.ph!==d.ph)jConf=false;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
-function cq2q(c){const q={p:c.p,q:c.q,svg:c.hq?(imgTag(c.imgs.q)||'<p class="note">Bild wird geladen …</p>'):null};if(c.o){q.o=c.o;q.oi=c.o.map((_,j)=>safeImg(c.imgs[j]))}return q}
+function cq2q(c){const q={p:c.p,q:c.q,svg:c.hq?(imgTag(c.imgs.q)||'<p class="note">Bild wird geladen …</p>'):null};if(c.o){q.o=c.o;if(c.ol)q.ol=c.ol}return q}
 function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
 function pJoker(){jConf=false;if(pm)pm.pub(up(),{t:'joker',pid:P.pid})}
 function playView(){const g=G,q=Q[g.i]||Q[0];
