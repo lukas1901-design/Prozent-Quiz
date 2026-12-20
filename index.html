@@ -664,6 +664,8 @@ SETS.push(
 {p:1,q:'Welcher Psalm ist der längste Psalm der Bibel?',a:'Psalm 119',n:119,x:'Psalm 119 mit 176 Versen.'}
 ]}
 );
+const QTYPES=[{label:'Knobel-Quiz'},{label:'Christliches Quiz'}];
+const typeOf=k=>SETS[k]&&SETS[k].name.startsWith('Christlich')?1:0;
 let Q=SETS[0].q;
 const TOP='prozentquiz-lk7/v3/',HK='pq-host-v3',PK='pq-player-v2';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
@@ -765,7 +767,8 @@ function lobbyView(){
   <div class="card center"><h2 style="margin-bottom:4px">Mit dem Handy beitreten</h2><p class="lead" style="margin:0 auto 10px">QR-Code scannen oder Code eingeben</p>
   <div class="qr" id="qr"></div><div class="code">${esc(S.code)}</div>${st}${file?'<div class="warn">Diese Datei ist nur lokal geöffnet. Damit Handys beitreten können, muss sie im Internet liegen (siehe Anleitung).</div>':''}<div class="url">${esc(url)}</div></div></div>
   <div class="card lobbyside"><h2>Mitspielende (${S.players.length})</h2><div class="chips">${S.players.map((p,k)=>`<span class="chip${online(p)?'':' off'}">${esc(p.name)}<button type="button" data-del="${k}" aria-label="${esc(p.name)} entfernen">×</button></span>`).join('')||'<span class="note" style="margin:0">Noch niemand beigetreten.</span>'}</div>
-  <label for="qset" style="margin-top:22px">Runde</label><select id="qset">${[['Knobel-Quiz',x=>!x.name.startsWith('Christlich')],['Christliches Quiz',x=>x.name.startsWith('Christlich')]].map(([g,f])=>`<optgroup label="${g}">`+SETS.map((x,k)=>f(x)?`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.short||x.name)}</option>`:'').join('')+'</optgroup>').join('')}</select>
+  <label for="qtype" style="margin-top:22px">Quiz-Art</label><select id="qtype">${QTYPES.map((t,k)=>`<option value="${k}"${k===typeOf(S.set||0)?' selected':''}>${t.label}</option>`).join('')}</select>
+  <label for="qset" style="margin-top:16px">Runde</label><select id="qset">${SETS.map((x,k)=>typeOf(k)===typeOf(S.set||0)?`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.short||x.name)}</option>`:'').join('')}</select>
   <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
@@ -834,6 +837,8 @@ function hostRender(){
   const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#141a33',colorLight:'#ffffff'})}catch(e){}}
   const ta=document.getElementById('notes');if(ta){ta.oninput=()=>saveNotes(ta.value);if(taF){ta.focus();ta.setSelectionRange(taF[0],taF[1]);ta.scrollTop=taF[2]}}
   const qs=document.getElementById('qset');if(qs)qs.onchange=()=>{S.set=+qs.value;Q=SETS[S.set].q;store(HK,S)};
+  const qt=document.getElementById('qtype');if(qt)qt.onchange=()=>{const t=+qt.value,cur=SETS[S.set||0],num=(cur.short||cur.name).replace(/\D+/g,''),list=SETS.map((x,k)=>k).filter(k=>typeOf(k)===t);
+    S.set=list.find(k=>(SETS[k].short||SETS[k].name).replace(/\D+/g,'')===num)??list[0];Q=SETS[S.set].q;hostRender();const q2=document.getElementById('qtype');if(q2)q2.focus()};
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
   const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
   store(HK,S);broadcast();fitHost();requestAnimationFrame(fitHost);if(ph==='count')runCount()}
