@@ -785,6 +785,12 @@ function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans||p.joker).
   `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
   <div class="row"><span class="pill" style="font-size:18px">${done} von ${el.length} haben geantwortet${jn?' · '+jn+' Joker':''}</span>${S.lock?'<span class="pill" style="background:var(--coral)">Zeit ist um</span>':''}</div>
   <div class="row" style="margin-top:20px"><button class="${S.lock||done===el.length?'go':'sec'}" type="button" data-act="reveal"${S.lock||done===el.length?' data-primary':''}>Auflösen</button></div>${ladder(S.i)}`}
+function countView(){const q=Q[S.i],act=active(),outN=act.filter(p=>S.wrong.includes(S.players.indexOf(p))).length,jk=act.filter(p=>p.joker).length;
+  return `<div class="center"><div class="qhead"><span class="badge">${pc(q.p)}</span></div>
+  <div class="pct pop" style="font-size:clamp(140px,30vw,320px)">${outN}</div>
+  <h2>${outN===0?'Niemand ist ausgeschieden!':outN===1?'Person ist ausgeschieden':'Personen sind ausgeschieden'}</h2>
+  <p class="lead" style="margin:0 auto">Noch im Spiel: <b>${act.length-outN}</b> von ${S.players.length}${jk?` · ${jk} mit Joker weiter`:''}</p>
+  <div class="row"><button class="go" type="button" data-act="showans" data-primary>Antwort zeigen</button></div></div>${ladder(S.i)}`}
 function revealView(){const q=Q[S.i],el=eligible().filter(p=>!p.joker),jn=eligible().length-el.length,right=el.filter(p=>check(q,p.ans)).length;
   return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}"><i>${'ABCDE'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
   `<div class="card pop"><div class="note" style="margin:0">Richtige Antwort</div><div class="ans">${esc(q.a)}</div><p class="ex">${q.x}</p><p class="lead" style="margin:10px 0 0">${right} von ${el.length} lagen richtig.${jn?' '+jn+' '+(jn===1?'Person hat':'Personen haben')+' einen Joker eingesetzt.':''}</p></div>
@@ -811,7 +817,7 @@ function hostRender(){
   const y=scrollY,ph=S.phase,ta0=document.getElementById('notes'),taF=ta0&&document.activeElement===ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;
   if(ta0)saveNotes(ta0.value);
   document.body.classList.add('host');document.body.dataset.ph=ph;app.classList.toggle('stack',ph!=='lobby');
-  app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
+  app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='count'?countView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
   if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
   cnt.hidden=ph==='lobby';mnb.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
   const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#141a33',colorLight:'#ffffff'})}catch(e){}}
@@ -835,7 +841,8 @@ function hostClick(b){
     case'start':if(!S.players.length)return;fresh();S.phase='intro';hostRender();break;
     case'show':try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
       S.players.forEach(p=>{p.ans=null;p.joker=false});S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';hostRender();break;
-    case'reveal':S.lock=true;S.phase='reveal';S.wrong=autoWrong();hostRender();break;
+    case'reveal':S.lock=true;S.phase='count';S.wrong=autoWrong();try{actx&&beep(523,.15);setTimeout(()=>beep(392,.4),180)}catch(e){}hostRender();break;
+    case'showans':S.phase='reveal';hostRender();break;
     case'mark':S.phase='mark';hostRender();break;
     case'back':S.phase='reveal';hostRender();break;
     case'apply':apply();break;
