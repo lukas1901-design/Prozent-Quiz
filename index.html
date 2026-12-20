@@ -100,6 +100,13 @@ body.host .fig svg{height:40vh;width:auto;max-width:100%;margin:0 auto}
 body.host[data-ph=reveal] .fig svg{height:24vh}
 body.host[data-ph=reveal] .opts{margin:6px 0 12px}
 body.host[data-ph=reveal] .opt{padding:10px 14px;min-height:0}
+.opts.withimg{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.opts.withimg .opt{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.opt .oimg{display:block;max-width:100%;max-height:120px;border-radius:10px;background:#fff}
+body.host .opt .oimg{max-height:16vh}body.host[data-ph=reveal] .opt .oimg{max-height:11vh}
+.opts.withimg .opt i{margin:0;align-self:flex-start}
+.edothumb{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
+.edobtn{min-height:44px;padding:6px 12px;font-size:14px;flex:none}
 .qhead{text-align:center}.qtext{text-align:center}
 #app.stack{display:flex;flex-direction:column;gap:var(--gap,24px)}
 body:not(.host) #app.stack{--gap:16px}
@@ -710,6 +717,8 @@ const saveNotes=v=>{try{localStorage.setItem(NK,v)}catch(e){}};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+const optIn=(q,o,k)=>{const im=q.oi&&safeImg(q.oi[k]);return `<i>${'ABCDE'[k]}</i>`+(im?`<img class="oimg" src="${im}" alt="Bild ${'ABCDE'[k]}">`:'')+(im&&o==='Bild '+'ABCDE'[k]?'':`<span>${esc(o)}</span>`)};
+const optCls=q=>q.oi&&q.oi.some(Boolean)?'opts withimg':'opts';
 function check(q,v){if(v==null||v==='')return false;
   if(q.o)return v===q.a;
   const n=norm(v);if(q.ok&&q.ok.includes(n))return true;if(q.has&&[].concat(q.has).some(h=>n.includes(h)))return true;
@@ -771,7 +780,8 @@ function hostData(d){
     if(S.phase!=='q'||S.lock||p.joker||(p.out&&!S.keep))return;
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
-  if(cs&&cs.custom&&Q[S.i]&&['intro','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];o.cq={k:key,p:q.p,q:q.q,o:q.o||null,img:safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1'))};p._cq=key}else o.ck=key}
+  if(cs&&cs.custom&&Q[S.i]&&['intro','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);(q.oi||[]).forEach((u,j)=>{if(u)im.push([j,u])});
+    o.cq={k:key,p:q.p,q:q.q,o:q.o||null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
@@ -804,7 +814,7 @@ function introView(){const q=Q[S.i];let t='';
   <h2>${q.p===1?'Nur 1 von 100 schafft diese Frage':q.p+' von 100 schaffen diese Frage'}</h2><p class="lead" style="margin:0 auto">Noch im Spiel: <b>${active().length}</b> von ${S.players.length}</p>${t}
   <div class="row" style="margin-top:26px"><button class="go" type="button" data-act="show" data-primary>Frage zeigen</button>${S.hist.length?'<button class="sec" type="button" data-act="undo">Letzte Wertung rückgängig</button>':''}</div></div>${ladder(S.i)}`}
 function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans||p.joker).length,jn=el.filter(p=>p.joker).length,rem=Math.max(0,(S.end-Date.now())/1000);
-  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt"><i>${'ABCDE'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
+  return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt">${optIn(q,o,k)}</div>`).join('')+'</div>':'')+
   `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
   <div class="row"><span class="pill" style="font-size:18px">${done} von ${el.length} haben geantwortet${jn?' · '+jn+' Joker':''}</span>${S.lock?'<span class="pill" style="background:var(--coral)">Zeit ist um</span>':''}</div>
   <div class="row" style="margin-top:20px"><button class="${S.lock||done===el.length?'go':'sec'}" type="button" data-act="reveal"${S.lock||done===el.length?' data-primary':''}>Auflösen</button></div>${ladder(S.i)}`}
@@ -826,7 +836,7 @@ function runCount(){if(!cntAnim||cntAnim.started||cntAnim.done)return;cntAnim.st
     const k=t/T,d=45+600*k*k*k;t+=d;setTimeout(step,d)};
   step()}
 function revealView(){const q=Q[S.i],el=eligible().filter(p=>!p.joker),jn=eligible().length-el.length,right=el.filter(p=>check(q,p.ans)).length;
-  return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}"><i>${'ABCDE'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
+  return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}">${optIn(q,o,k)}</div>`).join('')+'</div>':'')+
   `<div class="card pop"><div class="note" style="margin:0">Richtige Antwort</div><div class="ans">${esc(q.a)}</div><p class="ex">${q.x}</p><p class="lead" style="margin:10px 0 0">${right} von ${el.length} lagen richtig.${jn?' '+jn+' '+(jn===1?'Person hat':'Personen haben')+' einen Joker eingesetzt.':''}</p></div>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="mark" data-primary>Weiter zur Wertung</button></div>${ladder(S.i)}`}
 function markView(){const q=Q[S.i];
@@ -915,10 +925,13 @@ function pConnect(){
 function pStop(){clearInterval(pingT);if(pm)pm.end();pm=null}
 function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
   if(d.t==='err'){perr=String(d.m||'Fehler');pst='idle';G=null;pStop();pRender(true);return}
+  if(d.t==='ci'){const c=PCACHE[d.k];if(!c)return;c.imgs[d.w]=safeImg(d.d);if(G&&G.custom&&(G.cq?G.cq.k:G.ck)===d.k){Q[G.i]=cq2q(c);pRender(true)}return}
   if(d.t!=='s')return;
-  if(d.custom){if(d.cq&&d.cq.k)PCACHE[d.cq.k]=d.cq;const key=d.cq?d.cq.k:d.ck,c=PCACHE[key];Q=[];Q[d.i]=c?{p:c.p,q:c.q,o:c.o||undefined,svg:imgTag(c.img)}:{p:d.p||0,q:'Frage wird geladen …'};
-    if(!c&&key&&PCACHE._asked!==key){PCACHE._asked=key;if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}}
+  if(d.custom){if(d.cq&&d.cq.k){const old=PCACHE[d.cq.k];PCACHE[d.cq.k]={...d.cq,imgs:old?old.imgs:{},t:Date.now(),tries:old?old.tries:0}}const key=d.cq?d.cq.k:d.ck,c=PCACHE[key];Q=[];Q[d.i]=c?cq2q(c):{p:d.p||0,q:'Frage wird geladen …'};
+    if(!c&&key&&PCACHE._asked!==key){PCACHE._asked=key;if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}
+    if(c&&Object.values(c.imgs).filter(Boolean).length<(c.ni||0)&&Date.now()-c.t>5000&&c.tries<3){c.tries++;c.t=Date.now();if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}}
   else Q=(SETS[d.set]||SETS[0]).q;if(!G||G.i!==d.i||G.ph!==d.ph)jConf=false;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
+function cq2q(c){const q={p:c.p,q:c.q,svg:c.hq?(imgTag(c.imgs.q)||'<p class="note">Bild wird geladen …</p>'):null};if(c.o){q.o=c.o;q.oi=c.o.map((_,j)=>safeImg(c.imgs[j]))}return q}
 function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
 function pJoker(){jConf=false;if(pm)pm.pub(up(),{t:'joker',pid:P.pid})}
 function playView(){const g=G,q=Q[g.i]||Q[0];
@@ -933,7 +946,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   if(g.ph==='q'&&!g.lock&&g.jk)return head+qBody(g.i)+'<div class="card center pop"><div class="big-ok" style="color:var(--sun)">Joker eingesetzt!</div><p class="lead" style="margin:0 auto">Du musst diese Frage nicht beantworten und bist sicher weiter im Spiel.</p></div><div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>';
   if(g.ph==='q'&&!g.lock&&can){
     const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
-    const inp=q.o?'<div class="opts">'+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}"><i>${'ABCDE'[k]}</i>${esc(o)}</button>`).join('')+'</div>'
+    const inp=q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}">${optIn(q,o,k)}</button>`).join('')+'</div>'
       :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(pDraft.k===nk()?pDraft.v:(g.ans||''))}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
     if(pNotes.k!==nk())pNotes={k:nk(),v:''};
     const pad=`<div class="pad"><label for="pn">Notizblock <span>– zählt nicht als Antwort</span></label><textarea id="pn" placeholder="Hier kannst du rechnen, zählen und überlegen …">${esc(pNotes.v)}</textarea></div>`;
@@ -968,21 +981,23 @@ const KV={db:null,
   open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('prozentquiz',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
   async get(k){try{const db=await this.open();return await new Promise((res,rej)=>{const t=db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}catch(e){return load('pqkv-'+k)}},
   async set(k,v){try{const db=await this.open();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)});return true}catch(e){try{localStorage.setItem('pqkv-'+k,JSON.stringify(v));return true}catch(e2){return false}}}};
-const slotDone=s=>!!s&&!!((s.text||'').trim()||s.img)&&(s.mode==='mc'?(s.opts||[]).filter(o=>(o||'').trim()).length>=2&&!!((s.opts||[])[s.correct]||'').trim():!!(s.a||'').trim());
+const optHas=(s,k)=>!!(((s.opts||[])[k]||'').trim()||safeImg((s.oimg||[])[k]));
+const slotDone=s=>!!s&&!!((s.text||'').trim()||s.img)&&(s.mode==='mc'?[0,1,2,3,4].filter(k=>optHas(s,k)).length>=2&&optHas(s,s.correct||0):!!(s.a||'').trim());
 const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:null;
 const imgTag=u=>{const s=safeImg(u);return s?`<img src="${s}" alt="Bild zur Frage">`:null};
-function toGame(s,p){const mc=s.mode==='mc',opts=mc?(s.opts||[]).map(o=>(o||'').trim()).filter(Boolean):null,a=mc?((s.opts||[])[s.correct]||'').trim():(s.a||'').trim();
+function toGame(s,p){const mc=s.mode==='mc';let opts=null,oi=null,a=(s.a||'').trim();
+  if(mc){const keep=[0,1,2,3,4].filter(k=>optHas(s,k));opts=[];oi=[];keep.forEach((k,j)=>{const t=((s.opts||[])[k]||'').trim(),im=safeImg((s.oimg||[])[k]);let v=t||'Bild '+'ABCDE'[j];if(opts.includes(v))v=v+' ('+'ABCDE'[j]+')';opts.push(v);oi.push(im);if(k===(s.correct||0))a=v});if(!oi.some(Boolean))oi=null}
   const q={p,q:esc((s.text||'').trim()).replace(/\n/g,'<br>'),svg:imgTag(s.img),a,x:esc((s.x||'').trim())};
-  if(mc)q.o=opts;else{q.ok=[norm(a),...String(s.alt||'').split(/[,;\n]/).map(norm)].filter(Boolean);const m=a.match(/^\s*(\d+)/);if(m&&norm(a).replace(/[0-9]/g,'').length<=12)q.n=+m[1]}
+  if(mc){q.o=opts;if(oi)q.oi=oi}else{q.ok=[norm(a),...String(s.alt||'').split(/[,;\n]/).map(norm)].filter(Boolean);const m=a.match(/^\s*(\d+)/);if(m&&norm(a).replace(/[0-9]/g,'').length<=12)q.n=+m[1]}
   return q}
 function rebuildCustom(){SETS.length=BUILTIN_N;CUST.rounds.forEach(r=>{const q=(r.q||[]).map((s,i)=>slotDone(s)?toGame(s,PCTS[i]):null).filter(Boolean);
   SETS.push({name:'Eigene – '+r.name,short:`${r.name} (${q.length}/19)`,custom:true,id:r.id,q})})}
 async function loadCustom(){const v=await KV.get('custom');if(v&&Array.isArray(v.rounds))CUST=v;rebuildCustom()}
 async function saveCustom(){const ok=await KV.set('custom',CUST);rebuildCustom();return ok}
-async function compressImg(src){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
-  let w=img.naturalWidth,h=img.naturalHeight,scale=Math.min(1,1100/Math.max(w,h)),q=.82,out='';
+async function compressImg(src,maxD=1100,maxL=190000){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+  let w=img.naturalWidth,h=img.naturalHeight,scale=Math.min(1,maxD/Math.max(w,h)),q=.82,out='';
   for(let k=0;k<8;k++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-    out=c.toDataURL('image/jpeg',q);if(out.length<=190000)break;if(q>.55)q-=.1;else scale*=.82}
+    out=c.toDataURL('image/jpeg',q);if(out.length<=maxL)break;if(q>.55)q-=.1;else scale*=.82}
   return out}
 
 /* ---------- Editor ---------- */
@@ -1006,13 +1021,13 @@ function edRender(){const r=edRound();let h='';
   else if(ED.view==='slot'&&r){const d=ED.draft,p=PCTS[ED.si],im=safeImg(d.img);
     h=`<div class="edhead"><button class="sec" type="button" data-e="toround">← Zur Runde</button><div class="row"><button class="sec" type="button" data-e="prev"${ED.si?'':' disabled'}>‹</button><span class="badge">${pc(p)}</span><button class="sec" type="button" data-e="next"${ED.si<18?'':' disabled'}>›</button></div></div>
     <div class="card"><h2>Frage</h2>
-      ${ED.crop?`<p class="note" style="margin-top:0">Zieh mit Maus oder Finger einen Rahmen um den Teil, den du brauchst.</p><div class="cropwrap"><canvas id="edCrop"></canvas></div><div class="row" style="margin-top:12px"><button class="go" type="button" data-e="cropok">Ausschnitt übernehmen</button><button class="sec" type="button" data-e="cropall">Ganzes Foto nehmen</button><button class="sec" type="button" data-e="cropno">Abbrechen</button></div>`
+      ${ED.crop?`<p class="note" style="margin-top:0">${ED.crop.target==='q'?'Foto zur Frage':'Bild für Antwort '+'ABCDE'[ED.crop.target]}: Zieh mit Maus oder Finger einen Rahmen um den Teil, den du brauchst.</p><div class="cropwrap"><canvas id="edCrop"></canvas></div><div class="row" style="margin-top:12px"><button class="go" type="button" data-e="cropok">Ausschnitt übernehmen</button><button class="sec" type="button" data-e="cropall">Ganzes Foto nehmen</button><button class="sec" type="button" data-e="cropno">Abbrechen</button></div>`
       :`${im?`<div class="edimg"><img src="${im}" alt="Foto zur Frage"></div><div class="row" style="margin:10px 0 4px"><button class="sec" type="button" data-e="ocr">Text aus Foto erkennen</button><button class="sec" type="button" data-e="rmimg">Foto entfernen</button></div>`:''}
       <label class="sec filebtn" style="margin-top:8px">${im?'Anderes Foto wählen':'Foto hinzufügen'}<input type="file" id="edFile" accept="image/*" hidden></label>`}
       <label for="edText" style="margin-top:16px">Fragetext${im?' (optional, wenn das Foto die Frage zeigt)':''}</label><textarea id="edText" class="edta" rows="3" placeholder="Frage eintippen …">${esc(d.text||'')}</textarea></div>
     <div class="card" style="margin-top:16px"><h2>Antwort</h2>
       <div class="row" role="radiogroup"><label class="chk" style="margin:0"><input type="radio" name="edMode" value="text"${d.mode!=='mc'?' checked':''}><span>Freie Eingabe</span></label><label class="chk" style="margin:0"><input type="radio" name="edMode" value="mc"${d.mode==='mc'?' checked':''}><span>Auswahl A–E</span></label></div>
-      ${d.mode==='mc'?`<p class="note">Antwortmöglichkeiten eintragen und die richtige markieren.</p>${[0,1,2,3,4].map(k=>`<div class="row edopt"><input type="radio" name="edCor" value="${k}" aria-label="Antwort ${'ABCDE'[k]} ist richtig"${(d.correct??0)===k?' checked':''}><b>${'ABCDE'[k]}</b><input type="text" class="edo" data-k="${k}" maxlength="60" value="${esc((d.opts||[])[k]||'')}" style="flex:1"></div>`).join('')}`
+      ${d.mode==='mc'?`<p class="note">Antwortmöglichkeiten als Text, Bild oder beides eintragen und die richtige markieren.</p>${[0,1,2,3,4].map(k=>{const oi=safeImg((d.oimg||[])[k]);return `<div class="row edopt"><input type="radio" name="edCor" value="${k}" aria-label="Antwort ${'ABCDE'[k]} ist richtig"${(d.correct??0)===k?' checked':''}><b>${'ABCDE'[k]}</b>${oi?`<img class="edothumb" src="${oi}" alt="Bild ${'ABCDE'[k]}">`:''}<input type="text" class="edo" data-k="${k}" maxlength="60" value="${esc((d.opts||[])[k]||'')}" placeholder="${oi?'Text (optional)':'Text'}" style="flex:1;min-width:0">${oi?`<button class="sec edobtn" type="button" data-e="rmoimg" data-k="${k}" aria-label="Bild bei ${'ABCDE'[k]} entfernen">Bild ✕</button>`:`<label class="sec filebtn edobtn">+ Bild<input type="file" class="edofile" data-k="${k}" accept="image/*" hidden></label>`}</div>`}).join('')}`
       :`<label for="edA" style="margin-top:14px">Richtige Antwort</label><input type="text" id="edA" maxlength="60" value="${esc(d.a||'')}">
         <label for="edAlt" style="margin-top:12px">Weitere erlaubte Antworten <span class="note">(mit Komma trennen)</span></label><input type="text" id="edAlt" maxlength="200" value="${esc(d.alt||'')}" placeholder="z. B. zwölf, 12 Stück">`}
       <label for="edX" style="margin-top:14px">Erklärung für die Auflösung (optional)</label><textarea id="edX" class="edta" rows="2">${esc(d.x||'')}</textarea></div>
@@ -1025,10 +1040,10 @@ function edCollect(){const d=ED.draft;if(!d)return;const g=id=>document.getEleme
   if(edEl.querySelector('.edo')){d.opts=[...edEl.querySelectorAll('.edo')].map(i=>i.value);const c=edEl.querySelector('input[name=edCor]:checked');d.correct=c?+c.value:0}}
 function edLoadSlot(i){const r=edRound();ED.si=i;ED.crop=null;ED.msg='';const s=(r.q||[])[i];ED.draft=s?JSON.parse(JSON.stringify(s)):{mode:'text',text:'',img:null,a:'',alt:'',x:'',opts:['','','','',''],correct:0};ED.view='slot';edRender();edEl.scrollTop=0}
 async function edSave(){edCollect();const r=edRound();r.q=r.q||Array(19).fill(null);const d=ED.draft;
-  const empty=!(d.text||'').trim()&&!d.img&&!(d.a||'').trim()&&!(d.opts||[]).some(o=>(o||'').trim());
+  const empty=!(d.text||'').trim()&&!d.img&&!(d.a||'').trim()&&!(d.opts||[]).some(o=>(o||'').trim())&&!(d.oimg||[]).some(Boolean);
   r.q[ED.si]=empty?null:JSON.parse(JSON.stringify(d));const ok=await saveCustom();
   ED.msg=!ok?'Fehler: Speichern nicht möglich – ist der Speicher voll?':slotDone(d)?'Gespeichert.':'Gespeichert – aber noch nicht vollständig (Frage und Antwort fehlen). Diese Frage wird beim Spielen übersprungen.';return ok}
-function edCropSetup(src){const img=new Image();img.onload=()=>{ED.crop={img,src,rect:null};edRender();const c=document.getElementById('edCrop');if(!c)return;
+function edCropSetup(src,target='q'){const img=new Image();img.onload=()=>{ED.crop={img,src,rect:null,target};edRender();edEl.scrollTop=0;const c=document.getElementById('edCrop');if(!c)return;
   const W=Math.min(c.parentElement.clientWidth||600,900),sc=W/img.naturalWidth;c.width=W;c.height=Math.round(img.naturalHeight*sc);ED.crop.sc=sc;
   const draw=()=>{const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const R=ED.crop.rect;if(R){x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,c.width,c.height);x.rect(R.x,R.y,R.w,R.h);x.fill('evenodd');x.strokeStyle='#f2c14e';x.lineWidth=3;x.strokeRect(R.x,R.y,R.w,R.h)}};draw();
   let st=null;const pos=e=>{const b=c.getBoundingClientRect();return {x:Math.max(0,Math.min(c.width,(e.clientX-b.left)*c.width/b.width)),y:Math.max(0,Math.min(c.height,(e.clientY-b.top)*c.height/b.height))}};
@@ -1038,7 +1053,8 @@ function edCropSetup(src){const img=new Image();img.onload=()=>{ED.crop={img,src
   img.onerror=()=>{ED.msg='Fehler: Das Bild konnte nicht geöffnet werden.';edRender()};img.src=src}
 async function edCropApply(all){const C=ED.crop;if(!C)return;let src=C.src;
   if(!all&&C.rect){const R=C.rect,s=C.sc,c=document.createElement('canvas');c.width=Math.round(R.w/s);c.height=Math.round(R.h/s);c.getContext('2d').drawImage(C.img,R.x/s,R.y/s,R.w/s,R.h/s,0,0,c.width,c.height);src=c.toDataURL('image/png')}
-  ED.draft.img=await compressImg(src);ED.crop=null;ED.msg='Foto übernommen – Speichern nicht vergessen.';edRender()}
+  if(C.target==='q')ED.draft.img=await compressImg(src);else{ED.draft.oimg=ED.draft.oimg||[null,null,null,null,null];ED.draft.oimg[C.target]=await compressImg(src,600,70000)}
+  ED.crop=null;ED.msg=(C.target==='q'?'Foto':'Bild für Antwort '+'ABCDE'[C.target])+' übernommen – Speichern nicht vergessen.';edRender()}
 function edOcr(){const d=ED.draft;if(!d.img)return;ED.msg='Texterkennung läuft … (beim ersten Mal kann das etwas dauern)';edCollect();edRender();
   const run=()=>Tesseract.recognize(d.img,'deu').then(r=>{const t=(r.data&&r.data.text||'').replace(/[ \t]+\n/g,'\n').trim();if(t){d.text=(d.text?d.text+'\n':'')+t;ED.msg='Text erkannt – bitte kurz prüfen und korrigieren.'}else ED.msg='Es wurde kein Text erkannt.';edRender()}).catch(()=>{ED.msg='Fehler: Texterkennung nicht möglich. Bist du online?';edRender()});
   if(window.Tesseract)run();else{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=run;sc.onerror=()=>{ED.msg='Fehler: Texterkennung konnte nicht geladen werden. Bist du online?';edRender()};document.head.appendChild(sc)}}
@@ -1046,13 +1062,14 @@ function edExport(){const blob=new Blob([JSON.stringify({app:'prozent-quiz',vers
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prozent-quiz-eigene-runden-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function edImport(file){try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.rounds))throw 0;let n=0;
   j.rounds.forEach(r=>{if(!r||typeof r.name!=='string')return;const clean={id:String(r.id||Math.random().toString(36).slice(2)),name:r.name.slice(0,40),q:Array.from({length:19},(_,i)=>{const s=(r.q||[])[i];if(!s||typeof s!=='object')return null;
-    return {mode:s.mode==='mc'?'mc':'text',text:String(s.text||'').slice(0,600),img:safeImg(s.img),a:String(s.a||'').slice(0,60),alt:String(s.alt||'').slice(0,200),x:String(s.x||'').slice(0,600),opts:Array.from({length:5},(_,k)=>String((s.opts||[])[k]||'').slice(0,60)),correct:Math.max(0,Math.min(4,+s.correct||0))}})};
+    return {mode:s.mode==='mc'?'mc':'text',text:String(s.text||'').slice(0,600),img:safeImg(s.img),a:String(s.a||'').slice(0,60),alt:String(s.alt||'').slice(0,200),x:String(s.x||'').slice(0,600),opts:Array.from({length:5},(_,k)=>String((s.opts||[])[k]||'').slice(0,60)),oimg:Array.from({length:5},(_,k)=>safeImg((s.oimg||[])[k])),correct:Math.max(0,Math.min(4,+s.correct||0))}})};
     const k=CUST.rounds.findIndex(x=>x.id===clean.id);if(k>=0)CUST.rounds[k]=clean;else CUST.rounds.push(clean);n++});
   await saveCustom();ED.msg='';edRender();const t=document.createElement('div');t.className='toast good';t.textContent=n+' Runde(n) eingespielt.';edEl.querySelector('.edin').prepend(t)}catch(e){const t=document.createElement('div');t.className='toast';t.textContent='Diese Datei ist keine gültige Sicherung.';edEl.querySelector('.edin').prepend(t)}}
 function edWire(){const f=document.getElementById('edNew');if(f)f.onsubmit=async e=>{e.preventDefault();const n=document.getElementById('edName').value.trim();if(!n)return;
     const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,40),q:Array(19).fill(null)};CUST.rounds.push(r);await saveCustom();ED.rid=r.id;ED.view='round';edRender()};
   const rn=document.getElementById('edRName');if(rn)rn.onchange=async()=>{const v=rn.value.trim();if(v){edRound().name=v.slice(0,40);await saveCustom()}};
   const fi=document.getElementById('edFile');if(fi)fi.onchange=()=>{const file=fi.files[0];if(!file)return;edCollect();const rd=new FileReader();rd.onload=()=>edCropSetup(rd.result);rd.readAsDataURL(file)};
+  edEl.querySelectorAll('.edofile').forEach(fi=>fi.onchange=()=>{const file=fi.files[0];if(!file)return;edCollect();const rd=new FileReader();rd.onload=()=>edCropSetup(rd.result,+fi.dataset.k);rd.readAsDataURL(file)});
   const im=document.getElementById('edImport');if(im)im.onchange=()=>{if(im.files[0])edImport(im.files[0])};
   edEl.querySelectorAll('input[name=edMode]').forEach(x=>x.onchange=()=>{edCollect();if(ED.draft.mode==='mc'&&!(ED.draft.opts||[]).length)ED.draft.opts=['','','','',''];edRender()})}
 edEl.addEventListener('click',async e=>{const b=e.target.closest('[data-e]');if(!b||b.disabled)return;const a=b.dataset.e,id=b.dataset.id;
@@ -1066,8 +1083,9 @@ edEl.addEventListener('click',async e=>{const b=e.target.closest('[data-e]');if(
   else if(a==='prev'||a==='next'){edCollect();edLoadSlot(ED.si+(a==='next'?1:-1))}
   else if(a==='save'){await edSave();edRender()}
   else if(a==='savenext'){if(await edSave())edLoadSlot(ED.si+1)}
-  else if(a==='clear'){ED.draft={mode:'text',text:'',img:null,a:'',alt:'',x:'',opts:['','','','',''],correct:0};ED.msg='Geleert – zum Übernehmen „Speichern“ drücken.';edRender()}
+  else if(a==='clear'){ED.draft={mode:'text',text:'',img:null,a:'',alt:'',x:'',opts:['','','','',''],oimg:[null,null,null,null,null],correct:0};ED.msg='Geleert – zum Übernehmen „Speichern“ drücken.';edRender()}
   else if(a==='rmimg'){edCollect();ED.draft.img=null;edRender()}
+  else if(a==='rmoimg'){edCollect();(ED.draft.oimg||[])[+b.dataset.k]=null;edRender()}
   else if(a==='cropok')edCropApply(false);else if(a==='cropall')edCropApply(true);else if(a==='cropno'){ED.crop=null;edRender()}
   else if(a==='ocr')edOcr();else if(a==='export')edExport()});
 document.addEventListener('keydown',e=>{if(!edEl.hidden&&e.key==='Escape'&&!ED.crop){if(ED.view==='slot')edCollect();edClose()}});
