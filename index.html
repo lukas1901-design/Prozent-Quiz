@@ -785,12 +785,23 @@ function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans||p.joker).
   `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
   <div class="row"><span class="pill" style="font-size:18px">${done} von ${el.length} haben geantwortet${jn?' · '+jn+' Joker':''}</span>${S.lock?'<span class="pill" style="background:var(--coral)">Zeit ist um</span>':''}</div>
   <div class="row" style="margin-top:20px"><button class="${S.lock||done===el.length?'go':'sec'}" type="button" data-act="reveal"${S.lock||done===el.length?' data-primary':''}>Auflösen</button></div>${ladder(S.i)}`}
-function countView(){const q=Q[S.i],act=active(),outN=act.filter(p=>S.wrong.includes(S.players.indexOf(p))).length,jk=act.filter(p=>p.joker).length;
+let cntAnim=null;
+const outCount=()=>active().filter(p=>S.wrong.includes(S.players.indexOf(p))).length;
+function countView(){const q=Q[S.i],act=active(),outN=outCount(),jk=act.filter(p=>p.joker).length,done=!cntAnim||cntAnim.i!==S.i||cntAnim.done,hide=done?'':' style="visibility:hidden"';
   return `<div class="center"><div class="qhead"><span class="badge">${pc(q.p)}</span></div>
-  <div class="pct pop" style="font-size:clamp(140px,30vw,320px)">${outN}</div>
-  <h2>${outN===0?'Niemand ist ausgeschieden!':outN===1?'Person ist ausgeschieden':'Personen sind ausgeschieden'}</h2>
-  <p class="lead" style="margin:0 auto">Noch im Spiel: <b>${act.length-outN}</b> von ${S.players.length}${jk?` · ${jk} mit Joker weiter`:''}</p>
-  <div class="row"><button class="go" type="button" data-act="showans" data-primary>Antwort zeigen</button></div></div>${ladder(S.i)}`}
+  <div class="pct${done?' pop':''}" id="cnum" style="font-size:clamp(140px,30vw,320px);min-width:1.6em">${done?outN:'0'}</div>
+  <h2${hide}>${outN===0?'Niemand ist ausgeschieden!':outN===1?'Person ist ausgeschieden':'Personen sind ausgeschieden'}</h2>
+  <p class="lead"${hide}>Noch im Spiel: <b>${act.length-outN}</b> von ${S.players.length}${jk?` · ${jk} mit Joker weiter`:''}</p>
+  <div class="row"${hide}>${done?'<button class="go" type="button" data-act="showans" data-primary>Antwort zeigen</button>':'<button class="go" type="button" disabled>Antwort zeigen</button>'}</div></div>${ladder(S.i)}`}
+function runCount(){if(!cntAnim||cntAnim.started||cntAnim.done)return;cntAnim.started=true;
+  const target=outCount(),max=Math.max(5,active().length),me=cntAnim;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){me.done=true;setTimeout(hostRender,0);return}
+  let t=0,last=-1;const T=5000;
+  const step=()=>{if(cntAnim!==me||S.phase!=='count')return;const el=document.getElementById('cnum');
+    if(t>=T){me.done=true;beep(523,.15);setTimeout(()=>beep(392,.45),170);hostRender();return}
+    let n;do{n=Math.floor(Math.random()*(max+1))}while(n===last&&max>0);last=n;if(el)el.textContent=n;beep(1100,.025);
+    const k=t/T,d=45+600*k*k*k;t+=d;setTimeout(step,d)};
+  step()}
 function revealView(){const q=Q[S.i],el=eligible().filter(p=>!p.joker),jn=eligible().length-el.length,right=el.filter(p=>check(q,p.ans)).length;
   return qBody(S.i)+(q.o?'<div class="opts">'+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}"><i>${'ABCDE'[k]}</i>${esc(o)}</div>`).join('')+'</div>':'')+
   `<div class="card pop"><div class="note" style="margin:0">Richtige Antwort</div><div class="ans">${esc(q.a)}</div><p class="ex">${q.x}</p><p class="lead" style="margin:10px 0 0">${right} von ${el.length} lagen richtig.${jn?' '+jn+' '+(jn===1?'Person hat':'Personen haben')+' einen Joker eingesetzt.':''}</p></div>
@@ -825,7 +836,7 @@ function hostRender(){
   const qs=document.getElementById('qset');if(qs)qs.onchange=()=>{S.set=+qs.value;Q=SETS[S.set].q;store(HK,S)};
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
   const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
-  store(HK,S);broadcast();fitHost();requestAnimationFrame(fitHost)}
+  store(HK,S);broadcast();fitHost();requestAnimationFrame(fitHost);if(ph==='count')runCount()}
 function fresh(){S.players.forEach(p=>{p.out=false;p.outAt=null;p.ans=null;p.last=null;p.jUsed=0;p.joker=false});S.lastJ=null;S.i=0;S.wrong=[];S.last=null;S.hist=[];S.lock=false}
 function apply(){S.hist.push(JSON.stringify({players:S.players,i:S.i,last:S.last,lastJ:S.lastJ}));if(S.hist.length>5)S.hist.shift();
   const out=[],jk=[];S.players.forEach((p,k)=>{const can=!p.out||S.keep;if(!can){p.last=null;return}
@@ -841,7 +852,7 @@ function hostClick(b){
     case'start':if(!S.players.length)return;fresh();S.phase='intro';hostRender();break;
     case'show':try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
       S.players.forEach(p=>{p.ans=null;p.joker=false});S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';hostRender();break;
-    case'reveal':S.lock=true;S.phase='count';S.wrong=autoWrong();try{actx&&beep(523,.15);setTimeout(()=>beep(392,.4),180)}catch(e){}hostRender();break;
+    case'reveal':S.lock=true;S.phase='count';S.wrong=autoWrong();cntAnim={i:S.i,done:false,started:false};hostRender();break;
     case'showans':S.phase='reveal';hostRender();break;
     case'mark':S.phase='mark';hostRender();break;
     case'back':S.phase='reveal';hostRender();break;
