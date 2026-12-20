@@ -114,6 +114,12 @@ body.host .opt .oimg{max-height:16vh}body.host[data-ph=reveal] .opt .oimg{max-he
 .edtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
 .edcol{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.6);box-shadow:none}
 .edcol.std{background:#2a3048;color:#fff;font-size:15px}
+.sortitems .opt{position:relative}.rank{color:var(--sun);font-size:1.15em;margin-right:6px}.opt.win .rank{color:#0a3d26}.opts.withimg .rank{align-self:flex-start}
+.seqcard{padding:16px}.seqslots{display:flex;gap:10px;justify-content:center;margin:0 0 12px}
+.seqslot{width:52px;height:52px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:22px;font-weight:900;color:#7d8296}
+.seqslot.on{border-style:solid;border-color:var(--sun);color:var(--sun);background:rgba(242,193,78,.12)}
+.opt.used{opacity:.35}.seqcard .opts{margin:0 0 12px}
+.edord{gap:14px}.edordl{display:flex;align-items:center;gap:6px;margin:0;font-weight:700}.edordsel{min-width:70px}
 .edothumb{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
 .edobtn{min-height:44px;padding:6px 12px;font-size:14px;flex:none}
 .qhead{text-align:center}.qtext{text-align:center}
@@ -790,7 +796,7 @@ function hostData(d){
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
   if(cs&&cs.custom&&Q[S.i]&&['intro','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);
-    o.cq={k:key,p:q.p,q:q.q,o:q.o||null,ol:q.o?q.o.map((v,j)=>q.oh?q.oh[j]:esc(v)):null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
+    const qo=q.o||q.srt||null;o.cq={k:key,p:q.p,q:q.q,o:qo,srt:!!q.srt,ol:qo?qo.map((v,j)=>q.oh?q.oh[j]:esc(v)):null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
@@ -822,8 +828,9 @@ function introView(){const q=Q[S.i];let t='';
   return `<div class="center"><p class="lead" style="margin:0 auto">Frage ${S.i+1} von ${Q.length}${S.i===Q.length-1?' – die letzte Frage':''}</p><div class="pct pop">${q.p}<small>%</small></div>
   <h2>${q.p===1?'Nur 1 von 100 schafft diese Frage':q.p+' von 100 schaffen diese Frage'}</h2><p class="lead" style="margin:0 auto">Noch im Spiel: <b>${active().length}</b> von ${S.players.length}</p>${t}
   <div class="row" style="margin-top:26px"><button class="go" type="button" data-act="show" data-primary>Frage zeigen</button>${S.hist.length?'<button class="sec" type="button" data-act="undo">Letzte Wertung rückgängig</button>':''}</div></div>${ladder(S.i)}`}
+const srtHtml=(q,order)=>`<div class="${optCls(q)} sortitems">`+(order||q.srt.map((_,k)=>'ABCD'[k])).map((L,n)=>{const k='ABCD'.indexOf(L);return `<div class="opt${order?' win':''}">${order?`<b class="rank">${n+1}.</b>`:''}${optIn(q,q.srt[k],k)}</div>`}).join('')+'</div>';
 function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans||p.joker).length,jn=el.filter(p=>p.joker).length,rem=Math.max(0,(S.end-Date.now())/1000);
-  return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt">${optIn(q,o,k)}</div>`).join('')+'</div>':'')+
+  return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt">${optIn(q,o,k)}</div>`).join('')+'</div>':q.srt?srtHtml(q):'')+
   `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
   <div class="row"><span class="pill" style="font-size:18px">${done} von ${el.length} haben geantwortet${jn?' · '+jn+' Joker':''}</span>${S.lock?'<span class="pill" style="background:var(--coral)">Zeit ist um</span>':''}</div>
   <div class="row" style="margin-top:20px"><button class="${S.lock||done===el.length?'go':'sec'}" type="button" data-act="reveal"${S.lock||done===el.length?' data-primary':''}>Auflösen</button></div>${ladder(S.i)}`}
@@ -845,7 +852,7 @@ function runCount(){if(!cntAnim||cntAnim.started||cntAnim.done)return;cntAnim.st
     const k=t/T,d=45+600*k*k*k;t+=d;setTimeout(step,d)};
   step()}
 function revealView(){const q=Q[S.i],el=eligible().filter(p=>!p.joker),jn=eligible().length-el.length,right=el.filter(p=>check(q,p.ans)).length;
-  return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}">${optIn(q,o,k)}</div>`).join('')+'</div>':'')+
+  return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt${o===q.a?' win':''}">${optIn(q,o,k)}</div>`).join('')+'</div>':q.srt?srtHtml(q,q.ord):'')+
   `<div class="card pop"><div class="note" style="margin:0">Richtige Antwort</div><div class="ans">${esc(q.a)}</div><p class="ex">${q.x}</p><p class="lead" style="margin:10px 0 0">${right} von ${el.length} lagen richtig.${jn?' '+jn+' '+(jn===1?'Person hat':'Personen haben')+' einen Joker eingesetzt.':''}</p></div>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="mark" data-primary>Weiter zur Wertung</button></div>${ladder(S.i)}`}
 function markView(){const q=Q[S.i];
@@ -911,7 +918,7 @@ function hostClick(b){
     case'home':clearInterval(tick);mnb.hidden=true;document.body.classList.remove('host');app.classList.remove('stack');app.style.zoom='';if(mq)mq.end();mq=null;try{localStorage.removeItem(HK)}catch(e){}S=null;home();break}}
 
 /* ================= MITSPIELEN (Handy) ================= */
-let PCACHE={},pNotes={k:'',v:''},pDraft={k:'',v:''},jConf=false,P=load(PK)||{},pm=null,pingT=null,lastMsg=0,started=0,pst='idle',G=null,pkey='',pend=0,ptick=null,perr='';
+let PCACHE={},pSeq={k:'',v:[]},pNotes={k:'',v:''},pDraft={k:'',v:''},jConf=false,P=load(PK)||{},pm=null,pingT=null,lastMsg=0,started=0,pst='idle',G=null,pkey='',pend=0,ptick=null,perr='';
 if(!P.pid){P.pid=Math.random().toString(36).slice(2)+Date.now().toString(36);store(PK,P)}
 function joinView(){const c=new URLSearchParams(location.search).get('join')||P.code||'';
   return `<div style="max-width:520px;margin:0 auto"><h1>Mitspielen</h1><p class="lead">Gib den Code vom Fernseher und deinen Namen ein.</p>
@@ -940,7 +947,7 @@ function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
     if(!c&&key&&PCACHE._asked!==key){PCACHE._asked=key;if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}
     if(c&&Object.values(c.imgs).filter(Boolean).length<(c.ni||0)&&Date.now()-c.t>5000&&c.tries<3){c.tries++;c.t=Date.now();if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}}
   else Q=(SETS[d.set]||SETS[0]).q;if(!G||G.i!==d.i||G.ph!==d.ph)jConf=false;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
-function cq2q(c){const q={p:c.p,q:richSan(String(c.q||'')),svg:c.hq?(imgTag(c.imgs.q)||'<p class="note">Bild wird geladen …</p>'):null};if(Array.isArray(c.o)){q.o=c.o.map(String);if(Array.isArray(c.ol))q.ol=c.ol.map(x=>richSan(String(x||'')))}return q}
+function cq2q(c){const q={p:c.p,q:richSan(String(c.q||'')),svg:c.hq?(imgTag(c.imgs.q)||'<p class="note">Bild wird geladen …</p>'):null};if(Array.isArray(c.o)){if(c.srt)q.srt=c.o.map(String);else q.o=c.o.map(String);if(Array.isArray(c.ol))q.ol=c.ol.map(x=>richSan(String(x||'')))}return q}
 function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
 function pJoker(){jConf=false;if(pm)pm.pub(up(),{t:'joker',pid:P.pid})}
 function playView(){const g=G,q=Q[g.i]||Q[0];
@@ -955,7 +962,11 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   if(g.ph==='q'&&!g.lock&&g.jk)return head+qBody(g.i)+'<div class="card center pop"><div class="big-ok" style="color:var(--sun)">Joker eingesetzt!</div><p class="lead" style="margin:0 auto">Du musst diese Frage nicht beantworten und bist sicher weiter im Spiel.</p></div><div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>';
   if(g.ph==='q'&&!g.lock&&can){
     const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
-    const inp=q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}">${optIn(q,o,k)}</button>`).join('')+'</div>'
+    if(pSeq.k!==nk())pSeq={k:nk(),v:[]};
+    const inp=q.srt?`<div class="card seqcard"><div class="note" style="margin:0 0 8px">Tippe die Buchstaben in der richtigen Reihenfolge an</div><div class="seqslots">${q.srt.map((_,n)=>`<span class="seqslot${pSeq.v[n]?' on':''}">${pSeq.v[n]||n+1}</span>`).join('')}</div>
+      <div class="${optCls(q)}">${q.srt.map((o,k)=>{const L='ABCD'[k],u=pSeq.v.includes(L);return `<button type="button" class="opt${u?' used':''}" data-seq="${L}"${u?' disabled':''}>${optIn(q,o,k)}</button>`}).join('')}</div>
+      <div class="row"><button class="sec" type="button" data-act="seqback"${pSeq.v.length?'':' disabled'}>Zurück</button><button class="go" type="button" data-act="seqsend" style="flex:1"${pSeq.v.length===q.srt.length?'':' disabled'}>${g.ans?'Reihenfolge ändern':'Reihenfolge abgeben'}</button></div></div>`
+      :q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}">${optIn(q,o,k)}</button>`).join('')+'</div>'
       :`<form id="af" class="card"><label for="av">Deine Antwort</label><input type="text" id="av" value="${esc(pDraft.k===nk()?pDraft.v:(g.ans||''))}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="go" type="submit" style="margin-top:14px;width:100%">${g.ans?'Antwort ändern':'Antwort abgeben'}</button></form>`;
     if(pNotes.k!==nk())pNotes={k:nk(),v:''};
     const pad=`<div class="pad"><label for="pn">Notizblock <span>– zählt nicht als Antwort</span></label><textarea id="pn" placeholder="Hier kannst du rechnen, zählen und überlegen …">${esc(pNotes.v)}</textarea></div>`;
@@ -1004,13 +1015,15 @@ const plainRich=t=>esc(t||'').replace(/\n/g,'<br>');
 const sTxt=(s,h)=>s.rich?richPlain(h):(h||'').trim();
 const sHtml=(s,h)=>s.rich?richSan(h):plainRich((h||'').trim());
 const optHas=(s,k)=>!!(sTxt(s,(s.opts||[])[k])||safeImg((s.oimg||[])[k]));
-const slotDone=s=>!!s&&!!(sTxt(s,s.text)||s.img)&&(s.mode==='mc'?[0,1,2,3].filter(k=>optHas(s,k)).length>=2&&(s.correct||0)<4&&optHas(s,s.correct||0):!!(s.a||'').trim());
+const ordOk=s=>{const f=[0,1,2,3].filter(k=>optHas(s,k)).map(k=>'ABCD'[k]),o=(s.ord||[]).filter(Boolean);return f.length>=2&&o.length===f.length&&new Set(o).size===o.length&&o.every(x=>f.includes(x))};
+const slotDone=s=>!!s&&!!(sTxt(s,s.text)||s.img)&&(s.mode==='sort'?ordOk(s):s.mode==='mc'?[0,1,2,3].filter(k=>optHas(s,k)).length>=2&&(s.correct||0)<4&&optHas(s,s.correct||0):!!(s.a||'').trim());
 const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:null;
 const imgTag=u=>{const s=safeImg(u);return s?`<img src="${s}" alt="Bild zur Frage">`:null};
-function toGame(s,p){const mc=s.mode==='mc';let opts=null,oi=null,oh=null,a=(s.a||'').trim();
-  if(mc){const keep=[0,1,2,3].filter(k=>optHas(s,k));opts=[];oi=[];oh=[];keep.forEach((k,j)=>{const t=sTxt(s,(s.opts||[])[k]).slice(0,60),im=safeImg((s.oimg||[])[k]);let v=t||'Bild '+'ABCDE'[j];if(opts.includes(v))v=v+' ('+'ABCDE'[j]+')';opts.push(v);oi.push(im);oh.push(t?sHtml(s,(s.opts||[])[k]):'');if(k===(s.correct||0))a=v});if(!oi.some(Boolean))oi=null}
+function toGame(s,p){const srt=s.mode==='sort',mc=s.mode==='mc'||srt;let opts=null,oi=null,oh=null,a=(s.a||'').trim(),map={};
+  if(mc){const keep=[0,1,2,3].filter(k=>optHas(s,k));opts=[];oi=[];oh=[];keep.forEach((k,j)=>{const t=sTxt(s,(s.opts||[])[k]).slice(0,60),im=safeImg((s.oimg||[])[k]);let v=t||'Bild '+'ABCDE'[j];if(opts.includes(v))v=v+' ('+'ABCDE'[j]+')';opts.push(v);oi.push(im);oh.push(t?sHtml(s,(s.opts||[])[k]):'');map['ABCD'[k]]='ABCD'[j];if(k===(s.correct||0))a=v});if(!oi.some(Boolean))oi=null}
   const q={p,q:sHtml(s,s.text),svg:imgTag(s.img),a,x:esc((s.x||'').trim())};
-  if(mc){q.o=opts;q.oh=oh;if(oi)q.oi=oi}else{q.ok=[norm(a),...String(s.alt||'').split(/[,;\n]/).map(norm)].filter(Boolean);const m=a.match(/^\s*(\d+)/);if(m&&norm(a).replace(/[0-9]/g,'').length<=12)q.n=+m[1]}
+  if(srt){const ord=(s.ord||[]).filter(Boolean).map(x=>map[x]);q.srt=opts;q.oh=oh;if(oi)q.oi=oi;q.ord=ord;q.a=ord.join(' – ');q.ok=[norm(ord.join(''))]}
+  else if(mc){q.o=opts;q.oh=oh;if(oi)q.oi=oi}else{q.ok=[norm(a),...String(s.alt||'').split(/[,;\n]/).map(norm)].filter(Boolean);const m=a.match(/^\s*(\d+)/);if(m&&norm(a).replace(/[0-9]/g,'').length<=12)q.n=+m[1]}
   return q}
 function rebuildCustom(){SETS.length=BUILTIN_N;CUST.rounds.forEach(r=>{const q=(r.q||[]).map((s,i)=>slotDone(s)?toGame(s,PCTS[i]):null).filter(Boolean);
   SETS.push({name:'Eigene – '+r.name,short:`${r.name} (${q.length}/19)`,custom:true,id:r.id,q})})}
@@ -1048,8 +1061,8 @@ function edRender(){const r=edRound();let h='';
       <label class="sec filebtn" style="margin-top:8px">${im?'Anderes Foto wählen':'Foto hinzufügen'}<input type="file" id="edFile" accept="image/*" hidden></label>`}
       <label for="edText" style="margin-top:16px" id="edTextL">Fragetext${im?' (optional, wenn das Foto die Frage zeigt)':''}</label><div class="edtools" role="toolbar" aria-label="Schriftfarbe">${Object.entries(TCOL).map(([k,[n,h]])=>`<button type="button" class="edcol" data-col="${k}" title="${n}" aria-label="Schriftfarbe ${n}" style="--c:${h}"></button>`).join('')}<button type="button" class="edcol std" data-col="std" title="Farbe entfernen" aria-label="Farbe entfernen">✕</button><span class="note" style="margin:0">Text markieren, dann Farbe tippen</span></div><div id="edText" class="edrich" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="edTextL" data-ph="Frage eintippen …">${d.rich?richSan(d.text):plainRich(d.text)}</div></div>
     <div class="card" style="margin-top:16px"><h2>Antwort</h2>
-      <div class="row" role="radiogroup"><label class="chk" style="margin:0"><input type="radio" name="edMode" value="text"${d.mode!=='mc'?' checked':''}><span>Freie Eingabe</span></label><label class="chk" style="margin:0"><input type="radio" name="edMode" value="mc"${d.mode==='mc'?' checked':''}><span>Auswahl A–D</span></label></div>
-      ${d.mode==='mc'?`<p class="note">Antwortmöglichkeiten als Text, Bild oder beides eintragen und die richtige markieren.</p><div class="edtools" role="toolbar" aria-label="Schriftfarbe">${Object.entries(TCOL).map(([k,[n,h]])=>`<button type="button" class="edcol" data-col="${k}" title="${n}" aria-label="Schriftfarbe ${n}" style="--c:${h}"></button>`).join('')}<button type="button" class="edcol std" data-col="std" title="Farbe entfernen" aria-label="Farbe entfernen">✕</button><span class="note" style="margin:0">Text markieren, dann Farbe tippen</span></div>${[0,1,2,3].map(k=>{const oi=safeImg((d.oimg||[])[k]);return `<div class="row edopt"><input type="radio" name="edCor" value="${k}" aria-label="Antwort ${'ABCDE'[k]} ist richtig"${(d.correct??0)===k?' checked':''}><b>${'ABCDE'[k]}</b>${oi?`<img class="edothumb" src="${oi}" alt="Bild ${'ABCDE'[k]}">`:''}<div class="edrich edo" data-k="${k}" contenteditable="true" role="textbox" aria-label="Antwort ${'ABCDE'[k]}" data-ph="${oi?'Text (optional)':'Text'}">${d.rich?richSan((d.opts||[])[k]):plainRich((d.opts||[])[k])}</div>${oi?`<button class="sec edobtn" type="button" data-e="rmoimg" data-k="${k}" aria-label="Bild bei ${'ABCDE'[k]} entfernen">Bild ✕</button>`:`<label class="sec filebtn edobtn">+ Bild<input type="file" class="edofile" data-k="${k}" accept="image/*" hidden></label>`}</div>`}).join('')}`
+      <div class="row" role="radiogroup"><label class="chk" style="margin:0"><input type="radio" name="edMode" value="text"${d.mode!=='mc'&&d.mode!=='sort'?' checked':''}><span>Freie Eingabe</span></label><label class="chk" style="margin:0"><input type="radio" name="edMode" value="mc"${d.mode==='mc'?' checked':''}><span>Auswahl A–D</span></label><label class="chk" style="margin:0"><input type="radio" name="edMode" value="sort"${d.mode==='sort'?' checked':''}><span>Reihenfolge A–D</span></label></div>
+      ${d.mode==='mc'||d.mode==='sort'?`<p class="note">${d.mode==='sort'?'Die Dinge eintragen, die sortiert werden sollen (2 bis 4, als Text, Bild oder beides). Darunter legst du die richtige Reihenfolge fest.':'Antwortmöglichkeiten als Text, Bild oder beides eintragen und die richtige markieren.'}</p><div class="edtools" role="toolbar" aria-label="Schriftfarbe">${Object.entries(TCOL).map(([k,[n,h]])=>`<button type="button" class="edcol" data-col="${k}" title="${n}" aria-label="Schriftfarbe ${n}" style="--c:${h}"></button>`).join('')}<button type="button" class="edcol std" data-col="std" title="Farbe entfernen" aria-label="Farbe entfernen">✕</button><span class="note" style="margin:0">Text markieren, dann Farbe tippen</span></div>${[0,1,2,3].map(k=>{const oi=safeImg((d.oimg||[])[k]);return `<div class="row edopt">${d.mode==='sort'?'':`<input type="radio" name="edCor" value="${k}" aria-label="Antwort ${'ABCDE'[k]} ist richtig"${(d.correct??0)===k?' checked':''}>`}<b>${'ABCDE'[k]}</b>${oi?`<img class="edothumb" src="${oi}" alt="Bild ${'ABCDE'[k]}">`:''}<div class="edrich edo" data-k="${k}" contenteditable="true" role="textbox" aria-label="Antwort ${'ABCDE'[k]}" data-ph="${oi?'Text (optional)':'Text'}">${d.rich?richSan((d.opts||[])[k]):plainRich((d.opts||[])[k])}</div>${oi?`<button class="sec edobtn" type="button" data-e="rmoimg" data-k="${k}" aria-label="Bild bei ${'ABCDE'[k]} entfernen">Bild ✕</button>`:`<label class="sec filebtn edobtn">+ Bild<input type="file" class="edofile" data-k="${k}" accept="image/*" hidden></label>`}</div>`}).join('')}${d.mode==='sort'?`<label style="margin-top:16px">Richtige Reihenfolge</label><div class="row edord">${[0,1,2,3].map(n=>`<label class="edordl"><span>${n+1}.</span><select class="edordsel" data-n="${n}" aria-label="Platz ${n+1}"><option value="">–</option>${'ABCD'.split('').map(L=>`<option${(d.ord||[])[n]===L?' selected':''}>${L}</option>`).join('')}</select></label>`).join('')}</div><p class="note">Nur so viele Plätze ausfüllen, wie es Dinge gibt. Jeder Buchstabe darf nur einmal vorkommen.</p>`:''}`
       :`<label for="edA" style="margin-top:14px">Richtige Antwort</label><input type="text" id="edA" maxlength="60" value="${esc(d.a||'')}">
         <label for="edAlt" style="margin-top:12px">Weitere erlaubte Antworten <span class="note">(mit Komma trennen)</span></label><input type="text" id="edAlt" maxlength="200" value="${esc(d.alt||'')}" placeholder="z. B. zwölf, 12 Stück">`}
       <label for="edX" style="margin-top:14px">Erklärung für die Auflösung (optional)</label><textarea id="edX" class="edta" rows="2">${esc(d.x||'')}</textarea></div>
@@ -1059,12 +1072,13 @@ function edRender(){const r=edRound();let h='';
 function edCollect(){const d=ED.draft;if(!d)return;const g=id=>document.getElementById(id);
   if(g('edText'))d.text=richSan(g('edText').innerHTML);if(g('edX'))d.x=g('edX').value;if(g('edA'))d.a=g('edA').value;if(g('edAlt'))d.alt=g('edAlt').value;
   const m=edEl.querySelector('input[name=edMode]:checked');if(m)d.mode=m.value;
-  if(edEl.querySelector('.edo')){d.opts=[...edEl.querySelectorAll('.edo')].map(i=>richSan(i.innerHTML));const c=edEl.querySelector('input[name=edCor]:checked');d.correct=c?+c.value:0}}
+  if(edEl.querySelector('.edo')){d.opts=[...edEl.querySelectorAll('.edo')].map(i=>richSan(i.innerHTML));const c=edEl.querySelector('input[name=edCor]:checked');if(c)d.correct=+c.value}
+  if(edEl.querySelector('.edordsel'))d.ord=[...edEl.querySelectorAll('.edordsel')].map(x=>x.value)}
 function edLoadSlot(i){const r=edRound();ED.si=i;ED.crop=null;ED.msg='';const s=(r.q||[])[i];ED.draft=s?JSON.parse(JSON.stringify(s)):{rich:1,mode:'text',text:'',img:null,a:'',alt:'',x:'',opts:['','','','',''],correct:0};if(!ED.draft.rich){const d=ED.draft;d.text=plainRich(d.text);d.opts=(d.opts||[]).map(plainRich);d.rich=1}ED.view='slot';edRender();edEl.scrollTop=0}
 async function edSave(){edCollect();const r=edRound();r.q=r.q||Array(19).fill(null);const d=ED.draft;
   const empty=!sTxt(d,d.text)&&!d.img&&!(d.a||'').trim()&&!(d.opts||[]).some(o=>sTxt(d,o))&&!(d.oimg||[]).some(Boolean);
   r.q[ED.si]=empty?null:JSON.parse(JSON.stringify(d));const ok=await saveCustom();
-  ED.msg=!ok?'Fehler: Speichern nicht möglich – ist der Speicher voll?':slotDone(d)?'Gespeichert.':'Gespeichert – aber noch nicht vollständig (Frage und Antwort fehlen). Diese Frage wird beim Spielen übersprungen.';return ok}
+  ED.msg=!ok?'Fehler: Speichern nicht möglich – ist der Speicher voll?':slotDone(d)?'Gespeichert.':(d.mode==='sort'&&!ordOk(d)&&(sTxt(d,d.text)||d.img))?'Gespeichert – aber die Reihenfolge passt noch nicht: Jeder ausgefüllte Buchstabe muss genau einmal vorkommen.':'Gespeichert – aber noch nicht vollständig (Frage und Antwort fehlen). Diese Frage wird beim Spielen übersprungen.';return ok}
 function edCropSetup(src,target='q'){const img=new Image();img.onload=()=>{ED.crop={img,src,rect:null,target};edRender();edEl.scrollTop=0;const c=document.getElementById('edCrop');if(!c)return;
   const W=Math.min(c.parentElement.clientWidth||600,900),sc=W/img.naturalWidth;c.width=W;c.height=Math.round(img.naturalHeight*sc);ED.crop.sc=sc;
   const draw=()=>{const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const R=ED.crop.rect;if(R){x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,c.width,c.height);x.rect(R.x,R.y,R.w,R.h);x.fill('evenodd');x.strokeStyle='#f2c14e';x.lineWidth=3;x.strokeRect(R.x,R.y,R.w,R.h)}};draw();
@@ -1084,7 +1098,7 @@ function edExport(){const blob=new Blob([JSON.stringify({app:'prozent-quiz',vers
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prozent-quiz-eigene-runden-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function edImport(file){try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.rounds))throw 0;let n=0;
   j.rounds.forEach(r=>{if(!r||typeof r.name!=='string')return;const clean={id:String(r.id||Math.random().toString(36).slice(2)),name:r.name.slice(0,40),q:Array.from({length:19},(_,i)=>{const s=(r.q||[])[i];if(!s||typeof s!=='object')return null;
-    const rich=!!s.rich;return {rich:rich?1:0,mode:s.mode==='mc'?'mc':'text',text:rich?richSan(String(s.text||'').slice(0,4000)):String(s.text||'').slice(0,600),img:safeImg(s.img),a:String(s.a||'').slice(0,60),alt:String(s.alt||'').slice(0,200),x:String(s.x||'').slice(0,600),opts:Array.from({length:5},(_,k)=>rich?richSan(String((s.opts||[])[k]||'').slice(0,800)):String((s.opts||[])[k]||'').slice(0,60)),oimg:Array.from({length:5},(_,k)=>safeImg((s.oimg||[])[k])),correct:Math.max(0,Math.min(4,+s.correct||0))}})};
+    const rich=!!s.rich;return {rich:rich?1:0,mode:s.mode==='mc'?'mc':s.mode==='sort'?'sort':'text',ord:Array.from({length:4},(_,n)=>{const v=String((s.ord||[])[n]||'');return /^[ABCD]$/.test(v)?v:''}),text:rich?richSan(String(s.text||'').slice(0,4000)):String(s.text||'').slice(0,600),img:safeImg(s.img),a:String(s.a||'').slice(0,60),alt:String(s.alt||'').slice(0,200),x:String(s.x||'').slice(0,600),opts:Array.from({length:5},(_,k)=>rich?richSan(String((s.opts||[])[k]||'').slice(0,800)):String((s.opts||[])[k]||'').slice(0,60)),oimg:Array.from({length:5},(_,k)=>safeImg((s.oimg||[])[k])),correct:Math.max(0,Math.min(4,+s.correct||0))}})};
     const k=CUST.rounds.findIndex(x=>x.id===clean.id);if(k>=0)CUST.rounds[k]=clean;else CUST.rounds.push(clean);n++});
   await saveCustom();ED.msg='';edRender();const t=document.createElement('div');t.className='toast good';t.textContent=n+' Runde(n) eingespielt.';edEl.querySelector('.edin').prepend(t)}catch(e){const t=document.createElement('div');t.className='toast';t.textContent='Diese Datei ist keine gültige Sicherung.';edEl.querySelector('.edin').prepend(t)}}
 function edWire(){const f=document.getElementById('edNew');if(f)f.onsubmit=async e=>{e.preventDefault();const n=document.getElementById('edName').value.trim();if(!n)return;
@@ -1098,7 +1112,7 @@ function edWire(){const f=document.getElementById('edNew');if(f)f.onsubmit=async
     if(!box||sel.isCollapsed){const t=document.createElement('div');t.className='toast';t.textContent='Bitte zuerst den Text markieren, der eine Farbe bekommen soll.';b.parentElement.after(t);setTimeout(()=>t.remove(),2500);return}
     document.execCommand('styleWithCSS',false,false);document.execCommand('foreColor',false,b.dataset.col==='std'?'#ffffff':TCOL[b.dataset.col][1])}});
   const im=document.getElementById('edImport');if(im)im.onchange=()=>{if(im.files[0])edImport(im.files[0])};
-  edEl.querySelectorAll('input[name=edMode]').forEach(x=>x.onchange=()=>{edCollect();if(ED.draft.mode==='mc'&&!(ED.draft.opts||[]).length)ED.draft.opts=['','','','',''];edRender()})}
+  edEl.querySelectorAll('input[name=edMode]').forEach(x=>x.onchange=()=>{edCollect();if(ED.draft.mode!=='text'&&!(ED.draft.opts||[]).length)ED.draft.opts=['','','','',''];edRender()})}
 edEl.addEventListener('click',async e=>{const b=e.target.closest('[data-e]');if(!b||b.disabled)return;const a=b.dataset.e,id=b.dataset.id;
   if(a==='close'){if(ED.view==='slot')edCollect();edClose()}
   else if(a==='open'){ED.rid=id;ED.view='round';ED.del=null;edRender()}
@@ -1126,6 +1140,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(b.dataset.act==='player'){playerInit();return}
   if(S){hostClick(b);return}
   if(b.dataset.opt!==undefined&&G){pAnswer(Q[G.i].o[+b.dataset.opt]);return}
+  if(b.dataset.seq&&G){if(!pSeq.v.includes(b.dataset.seq))pSeq.v.push(b.dataset.seq);pRender(true);return}
+  if(b.dataset.act==='seqback'){pSeq.v.pop();pRender(true);return}
+  if(b.dataset.act==='seqsend'&&G&&Q[G.i]&&Q[G.i].srt&&pSeq.v.length===Q[G.i].srt.length){pAnswer(pSeq.v.join(' – '));return}
   if(b.dataset.act==='rejoin'){pConnect();return}
   if(b.dataset.act==='joker'){jConf=true;pRender(true);return}
   if(b.dataset.act==='jno'){jConf=false;pRender(true);return}
