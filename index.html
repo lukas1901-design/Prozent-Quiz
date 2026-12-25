@@ -72,7 +72,10 @@ input[type=text],select{background:rgba(255,255,255,.96);color:#111;border:0;bor
 .pl small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
 .pl.wrong{background:var(--coral);border-color:#fff}.pl.wrong small{color:#fff}
 .pl.jk{background:rgba(255,216,77,.22);border-color:var(--sun);border-radius:14px;padding:10px 20px;font-weight:700}.pl.jk small{color:#fff}
-.joker{width:100%;margin-top:14px;background:transparent;border:2px dashed var(--sun);color:var(--sun);font-size:19px}
+.phead{position:sticky;top:0;z-index:20;margin:0 calc(-1*max(4vw,16px)) 16px;padding:10px max(4vw,16px);background:rgba(10,14,31,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.jokerbtn{min-height:46px;padding:8px 16px;border-radius:999px;background:var(--sun);color:#1a1a1a;border:0;font-size:17px;font-weight:900;box-shadow:0 0 0 3px rgba(242,193,78,.25);animation:jpulse 1.8s ease-in-out infinite}
+@keyframes jpulse{50%{box-shadow:0 0 0 7px rgba(242,193,78,.08)}}@media (prefers-reduced-motion:reduce){.jokerbtn{animation:none}}
+.jconf{margin:12px 0 0;padding:16px}#app.stack>.phead{margin-bottom:0}
 .pl.gone{opacity:.6}.pl.gone.wrong{opacity:1}
 .ladder{display:flex;gap:4px;margin-top:34px;overflow-x:auto;padding-bottom:4px}
 .ladder span{flex:1 0 34px;text-align:center;font-size:13px;font-weight:700;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--soft);white-space:nowrap}
@@ -953,7 +956,8 @@ function cq2q(c){const q={p:c.p,q:richSan(String(c.q||'')),svg:c.hq?(imgTag(c.im
 function pAnswer(v){if(pm)pm.pub(up(),{t:'ans',pid:P.pid,v})}
 function pJoker(){jConf=false;if(pm)pm.pub(up(),{t:'joker',pid:P.pid})}
 function playView(){const g=G,q=Q[g.i]||Q[0];
-  const head=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><span class="pill">${esc(g.name)}</span><span class="row" style="gap:8px">${g.jl>0&&!g.out&&g.ph!=='end'&&g.ph!=='lobby'?`<span class="pill" style="background:var(--sun);color:#1a1a1a">${g.jl} Joker</span>`:''}</span></div>`;
+  const jNow=g.ph==='q'&&!g.lock&&g.jc&&!g.jk&&pst!=='lost';
+  const head=`<div class="phead"><div class="row" style="justify-content:space-between"><span class="pill">${esc(g.name)}</span><span class="row" style="gap:8px">${jNow?`<button class="jokerbtn" type="button" data-act="joker">Joker einsetzen (${g.jl})</button>`:g.jl>0&&!g.out&&g.ph!=='end'&&g.ph!=='lobby'?`<span class="pill" style="background:var(--sun);color:#1a1a1a">${g.jl} Joker</span>`:''}</span></div>${jNow&&jConf?'<div class="card jconf"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':''}</div>`;
   if(pst==='lost')return head+'<div class="center"><h2>Verbindung unterbrochen</h2><p class="lead">Verbinde neu …</p><button class="sec" type="button" data-act="rejoin">Jetzt neu verbinden</button></div>';
   if(g.ph==='lobby')return head+`<div class="center"><div class="big-ok pop">Du bist dabei!</div><p class="lead" style="margin:0 auto">Warte, bis das Spiel startet. Schon ${g.n} ${g.n===1?'Person':'Personen'} im Spiel.</p></div>`;
   if(g.ph==='end')return head+`<div class="center"><div class="pct pop" style="font-size:clamp(90px,30vw,160px)">${g.out?g.place+'.':'1<small>%</small>'}</div><div class="big-ok">${g.out?'Platz '+g.place:'Du bist im 1-%-Club!'}</div><p class="lead" style="margin:0 auto">${g.out?'Ausgeschieden bei der '+pc(g.outp)+'-Frage. ':''}Den Endstand siehst du auf dem Fernseher.</p></div>`;
@@ -963,7 +967,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
     return head+`<div class="center">${r}<div class="pct pop" style="font-size:clamp(110px,40vw,200px)">${q.p}<small>%</small></div><h2>Gleich kommt Frage ${g.i+1}</h2><p class="lead" style="margin:0 auto">${g.out?(g.keep?'Du bist raus, rätst aber zum Spaß weiter.':'Du bist raus – schau einfach mit zu.'):'Noch im Spiel: '+g.a+' von '+g.n}</p>${jn}</div>`}
   if(g.ph==='q'&&!g.lock&&g.jk)return head+qBody(g.i)+'<div class="card center pop"><div class="big-ok" style="color:var(--sun)">Joker eingesetzt!</div><p class="lead" style="margin:0 auto">Du musst diese Frage nicht beantworten und bist sicher weiter im Spiel.</p></div><div class="timer"><div class="bar" id="pbar"><i id="pbi"></i></div><div class="secs" id="psx"></div></div>';
   if(g.ph==='q'&&!g.lock&&can){
-    const jb=!g.jc?'':jConf?'<div class="card" style="margin-top:14px"><p style="margin:0 0 12px;font-weight:700">Wirklich einen Joker einsetzen? Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="go" type="button" data-act="jyes" style="flex:1">Ja, Joker einsetzen</button><button class="sec" type="button" data-act="jno">Abbrechen</button></div></div>':`<button class="joker" type="button" data-act="joker">Joker einsetzen (noch ${g.jl})</button>`;
+    const jb='';
     if(pSeq.k!==nk())pSeq={k:nk(),v:[]};
     const inp=q.srt?`<div class="card seqcard"><div class="note" style="margin:0 0 8px">Tippe die Buchstaben in der richtigen Reihenfolge an</div><div class="seqslots">${q.srt.map((_,n)=>`<span class="seqslot${pSeq.v[n]?' on':''}">${pSeq.v[n]||n+1}</span>`).join('')}</div>
       <div class="${optCls(q)}">${q.srt.map((o,k)=>{const L='ABCD'[k],u=pSeq.v.includes(L);return `<button type="button" class="opt${u?' used':''}" data-seq="${L}"${u?' disabled':''}>${optIn(q,o,k)}</button>`}).join('')}</div>
