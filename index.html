@@ -72,6 +72,7 @@ input[type=text],select{background:rgba(255,255,255,.96);color:#111;border:0;bor
 .pl small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
 .pl.wrong{background:var(--coral);border-color:#fff}.pl.wrong small{color:#fff}
 .pl.jk{background:rgba(255,216,77,.22);border-color:var(--sun);border-radius:14px;padding:10px 20px;font-weight:700}.pl.jk small{color:#fff}
+.musrow{gap:10px;align-items:center;flex-wrap:wrap}.musbtn{min-height:44px;padding:6px 14px;font-size:15px}
 .phead{position:sticky;top:0;z-index:20;margin:0 calc(-1*max(4vw,16px)) 16px;padding:10px max(4vw,16px);background:rgba(10,14,31,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .jokerbtn{min-height:46px;padding:8px 16px;border-radius:999px;background:var(--sun);color:#1a1a1a;border:0;font-size:17px;font-weight:900;box-shadow:0 0 0 3px rgba(242,193,78,.25);animation:jpulse 1.8s ease-in-out infinite}
 @keyframes jpulse{50%{box-shadow:0 0 0 7px rgba(242,193,78,.08)}}@media (prefers-reduced-motion:reduce){.jokerbtn{animation:none}}
@@ -805,11 +806,40 @@ function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
+
+/* ---------- Musik während der Bedenkzeit (nur auf dem Fernseher/Laptop) ---------- */
+const MUS={cfg:Object.assign({mode:'synth',vol:.7},load('pq-music')||{}),file:null,url:null,el:null,on:false,timer:null,gain:null,next:0,step:0,t0:0,dur:30,test:false,err:'',
+  save(){store('pq-music',{mode:this.cfg.mode,vol:this.cfg.vol})},
+  ctx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}return actx},
+  async loadFile(){if(this.url)return;const f=await KV.get('musicfile');if(f&&f.data){this.file=f;try{const b=await (await fetch(f.data)).blob();this.url=URL.createObjectURL(b)}catch(e){this.url=f.data}}},
+  start(dur,test){this.stop(true);if(this.cfg.mode==='off')return;this.dur=dur;this.test=!!test;
+    if(this.cfg.mode==='file'){if(!this.url)return;this.on=true;const a=this.el||(this.el=new Audio());a.src=this.url;a.loop=true;a.currentTime=0;a.volume=this.cfg.vol;a.play().catch(()=>{});
+      if(test)this.tt=setTimeout(()=>{if(this.test){this.stop();if(S)hostRender()}},dur*1000);return}
+    const c=this.ctx();if(!c)return;this.on=true;this.gain=c.createGain();this.gain.gain.value=this.cfg.vol*.9;this.gain.connect(c.destination);
+    this.t0=c.currentTime+.05;this.next=this.t0;this.step=0;this.timer=setInterval(()=>this.sched(),40);this.sched()},
+  stop(now){const was=this.test;this.on=false;this.test=false;clearInterval(this.timer);clearTimeout(this.tt);this.timer=null;
+    if(this.el&&!this.el.paused){const a=this.el;if(now)a.pause();else{let v=a.volume;const f=setInterval(()=>{v-=.08;if(v<=0){clearInterval(f);a.pause();a.volume=MUS.cfg.vol}else a.volume=v},40)}}
+    if(this.gain&&actx){const g=this.gain;try{g.gain.cancelScheduledValues(actx.currentTime);g.gain.setValueAtTime(g.gain.value,actx.currentTime);g.gain.linearRampToValueAtTime(0,actx.currentTime+(now?.03:.35))}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},600);this.gain=null}},
+  setVol(v){this.cfg.vol=v;this.save();if(this.el)this.el.volume=v;if(this.gain&&actx)this.gain.gain.setValueAtTime(v*.9,actx.currentTime)},
+  sched(){const c=actx;if(!c||!this.gain)return;
+    while(this.next<c.currentTime+.25){const el=this.next-this.t0,left=this.dur-el,hot=left<=10,st=60/(hot?138:112)/4;
+      if(left<=0){if(this.test){this.stop();if(S)hostRender()}break}
+      this.note(this.step,this.next,st,hot);this.next+=st;this.step++}},
+  osc(type,f,t,d,v,f2){const c=actx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(this.gain);o.start(t);o.stop(t+d+.02)},
+  noise(t,d,v,hp){const c=actx;if(!this.nb){const n=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;this.nb=n}
+    const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(this.gain);s.start(t);s.stop(t+d+.02)},
+  note(i,t,st,hot){const s16=i%16,bar=Math.floor(i/16),A=55,prog=[[0,3,7],[-4,0,3],[-7,-4,0],[-5,-1,2]],ch=prog[Math.floor(bar/2)%4],root=A*Math.pow(2,ch[0]/12);
+    if(s16%4===0)this.osc('sine',110,t,.28,hot?.75:.6,40);
+    if(s16%2===0)this.noise(t,.035,s16%4===0?.16:.09,7000);else if(hot)this.noise(t,.02,.06,9000);
+    const bp=[0,0,12,0,7,0,12,10];if(s16%2===0){const f=root*Math.pow(2,bp[(s16/2)%8]/12);this.osc('sawtooth',f,t,st*1.7,.07);this.osc('square',f/2,t,st*1.7,.05)}
+    if(s16===0&&bar%2===0)ch.forEach(n=>{const f=A*4*Math.pow(2,n/12);this.osc('triangle',f,t,st*32*.95,.035);this.osc('triangle',f*1.004,t,st*32*.95,.03)});
+    if(hot&&s16%4===2)this.osc('sine',A*16*Math.pow(2,ch[2]/12),t,.12,.05);
+    if(!hot&&(s16===6||s16===14)&&bar%4===3)this.osc('sine',A*8*Math.pow(2,ch[1]/12),t,.25,.04)}};
 function hostTick(){if(!S||S.phase!=='q')return;
   const rem=Math.max(0,(S.end-Date.now())/1000),sx=document.getElementById('sx'),bi=document.getElementById('bi'),bar=document.getElementById('bar');
   if(sx){sx.textContent=Math.ceil(rem);bi.style.width=(rem/S.secs*100)+'%';bar.classList.toggle('low',rem<=5)}
   const s=Math.ceil(rem);if(!S.lock&&s<=5&&s>0&&s!==S._b){S._b=s;beep(880,.12)}
-  if(!S.lock&&rem<=0){S.lock=true;beep(330,.7);hostRender()}}
+  if(!S.lock&&rem<=0){S.lock=true;MUS.stop();beep(330,.7);hostRender()}}
 function lobbyView(){
   const url=joinUrl(S.code),file=location.protocol==='file:';
   const st=net==='online'?'<div class="toast good" style="margin:0 0 6px">Bereit – Handys können beitreten</div>':net==='nolib'?'<div class="warn">Die Verbindungs-Bibliothek konnte nicht geladen werden. Ist das Gerät online?</div>':net==='slow'?'<div class="warn">Kein Nachrichtenserver erreichbar. Prüfe die Internetverbindung. <button class="sec" type="button" data-act="renet">Neu verbinden</button></div>':'<div class="note">Verbinde mit dem Server …</div>';
@@ -820,6 +850,9 @@ function lobbyView(){
   <div class="pair"><div><label for="qtype">Quiz-Art</label><select id="qtype">${QTYPES.map((t,k)=>`<option value="${k}"${k===curType()?' selected':''}>${t.label}</option>`).join('')}</select></div><div><label for="qset">Runde</label><select id="qset">${SETS.some((x,k)=>typeOf(k)===curType())?SETS.map((x,k)=>typeOf(k)===curType()?`<option value="${k}"${k==(S.set||0)?' selected':''}>${esc(x.short||x.name)}</option>`:'').join(''):'<option value="" selected disabled>– noch keine –</option>'}</select></div></div>
   ${curType()===2?`<div class="row" style="margin-top:10px"><button class="ghost" type="button" data-act="editcustom" style="min-height:40px;padding:6px 14px;font-size:15px">Eigene Runden bearbeiten</button>${startOk()&&SETS[S.set].q.length<19?`<span class="note" style="margin:0">${SETS[S.set].q.length} von 19 Fragen – leere werden übersprungen</span>`:''}</div>`:''}
   <label for="sec" style="margin-top:16px">Bedenkzeit pro Frage</label><select id="sec">${[20,30,45,60].map(v=>`<option value="${v}"${v==S.secs?' selected':''}>${v} Sekunden</option>`).join('')}</select>
+  <label for="mus" style="margin-top:16px">Musik während der Bedenkzeit</label><div class="row musrow"><select id="mus" style="flex:1 1 200px"><option value="synth"${MUS.cfg.mode==='synth'?' selected':''}>Spannungsmusik</option><option value="file"${MUS.cfg.mode==='file'?' selected':''}>Eigene Musikdatei</option><option value="off"${MUS.cfg.mode==='off'?' selected':''}>Keine Musik</option></select>${MUS.cfg.mode!=='off'&&(MUS.cfg.mode==='synth'||MUS.url)?`<button class="ghost musbtn" type="button" data-act="mustest">${MUS.on&&MUS.test?'■ Stopp':'▶ Probe hören'}</button>`:''}</div>
+  ${MUS.cfg.mode==='file'?`<div class="row musrow" style="margin-top:8px"><label class="ghost filebtn musbtn">${MUS.file?'Andere Datei':'Datei wählen'}<input type="file" id="musfile" accept="audio/*" hidden></label><span class="note" style="margin:0;flex:1 1 150px;overflow-wrap:anywhere">${MUS.err?esc(MUS.err):MUS.file?esc(MUS.file.name):'Noch keine Datei – zum Beispiel eine MP3.'}</span></div>`:''}
+  ${MUS.cfg.mode!=='off'?`<div class="row musrow" style="margin-top:8px"><label for="musvol" style="margin:0;font-weight:500">Lautstärke</label><input type="range" id="musvol" min="0" max="1" step="0.05" value="${MUS.cfg.vol}" style="flex:1"></div>`:''}
   <label class="chk"><input type="checkbox" id="keep"${S.keep?' checked':''}><span>Ausgeschiedene dürfen zum Spaß weiterraten (zählt nicht)</span></label>
   <details><summary>So wird gespielt</summary><ul><li>Dieser Bildschirm (Fernseher/Laptop) zeigt die Fragen.</li><li>Alle antworten auf dem Handy, solange die Zeit läuft.</li><li>Die App prüft die Antworten selbst – du kannst vor dem Bestätigen korrigieren.</li><li>Es gibt keine Punkte: Wer falsch liegt, ist raus. Wer die 1-%-Frage schafft, gewinnt.</li><li>Joker: ab der 70-%-Frage hat jeder einen, ab der 50-%-Frage einen zweiten. Mit Joker muss man die Frage nicht beantworten, bleibt im Spiel. Bei der 1-%-Frage gibt es keinen Joker.</li></ul></details>
   <div class="row" style="margin-top:22px"><button class="go" type="button" data-act="start" data-primary${S.players.length&&startOk()?'':' disabled'}>Spiel starten</button><button class="sec" type="button" data-act="home">Abbrechen</button></div>
@@ -878,7 +911,7 @@ function fitHost(){
   for(let k=0;k<3;k++){const top=app.getBoundingClientRect().top,avail=innerHeight-Math.max(0,top)-6,h=app.getBoundingClientRect().height;
     if(h<=avail+1)break;const z=parseFloat(app.style.zoom)||1;app.style.zoom=Math.max(.5,z*avail/h).toFixed(3)}}
 addEventListener('resize',()=>{if(S)fitHost()});
-function hostRender(){
+function hostRender(){if(MUS.on&&!MUS.test&&!(S&&S.phase==='q'&&!S.lock))MUS.stop();if(MUS.on&&MUS.test&&S&&S.phase!=='lobby')MUS.stop(true);
   const y=scrollY,ph=S.phase,ta0=document.getElementById('notes'),taF=ta0&&document.activeElement===ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;
   if(ta0)saveNotes(ta0.value);
   document.body.classList.add('host');document.body.dataset.ph=ph;app.classList.toggle('stack',ph!=='lobby');
@@ -891,6 +924,11 @@ function hostRender(){
   const qt=document.getElementById('qtype');if(qt)qt.onchange=()=>{const t=+qt.value,cur=SETS[S.set||0]||SETS[0],num=(cur.short||cur.name).replace(/\D+/g,''),list=SETS.map((x,k)=>k).filter(k=>typeOf(k)===t);S.qtype=t;
     if(list.length){S.set=t===2?(list.includes(S.set)?S.set:list[0]):(list.find(k=>(SETS[k].short||SETS[k].name).replace(/\D+/g,'')===num)??list[0]);Q=SETS[S.set].q}hostRender();const q2=document.getElementById('qtype');if(q2)q2.focus()};
   const sc=document.getElementById('sec');if(sc)sc.onchange=()=>{S.secs=+sc.value;store(HK,S)};
+  const mu=document.getElementById('mus');if(mu)mu.onchange=()=>{MUS.stop(true);MUS.err='';MUS.cfg.mode=mu.value;MUS.save();hostRender();document.getElementById('mus')?.focus()};
+  const mv=document.getElementById('musvol');if(mv)mv.oninput=()=>MUS.setVol(+mv.value);
+  const mf=document.getElementById('musfile');if(mf)mf.onchange=async()=>{const f=mf.files[0];if(!f)return;MUS.err='';if(f.size>15e6){MUS.err='Die Datei ist zu groß (höchstens 15 MB).';hostRender();return}
+    const data=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});MUS.stop(true);
+    const ok=await KV.set('musicfile',{name:f.name,data});if(MUS.url)URL.revokeObjectURL(MUS.url);MUS.url=null;MUS.file=null;if(ok)await MUS.loadFile();else MUS.err='Die Datei konnte nicht gespeichert werden.';hostRender()};
   const kp=document.getElementById('keep');if(kp)kp.onchange=()=>{S.keep=kp.checked;store(HK,S)};
   store(HK,S);broadcast();fitHost();requestAnimationFrame(fitHost);if(ph==='count')runCount()}
 function fresh(){S.players.forEach(p=>{p.out=false;p.outAt=null;p.ans=null;p.last=null;p.jUsed=0;p.joker=false});S.lastJ=null;S.i=0;S.wrong=[];S.last=null;S.hist=[];S.lock=false}
@@ -905,9 +943,10 @@ function hostClick(b){
   if(b.dataset.del!==undefined){const p=S.players[+b.dataset.del];if(p){toP(p.id,{t:'err',m:'Du wurdest aus dem Spiel entfernt.'});S.players.splice(+b.dataset.del,1)}hostRender();return}
   if(b.dataset.pl!==undefined){const k=+b.dataset.pl,j=S.wrong.indexOf(k);j<0?S.wrong.push(k):S.wrong.splice(j,1);hostRender();return}
   switch(b.dataset.act){
-    case'start':if(!S.players.length||!startOk())return;Q=SETS[S.set].q;fresh();S.phase='intro';hostRender();break;
+    case'mustest':if(MUS.on&&MUS.test)MUS.stop();else MUS.start(20,true);hostRender();break;
+    case'start':MUS.stop(true);if(!S.players.length||!startOk())return;Q=SETS[S.set].q;fresh();S.phase='intro';hostRender();break;
     case'show':try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-      S.players.forEach(p=>{p.ans=null;p.joker=false});S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';hostRender();break;
+      S.players.forEach(p=>{p.ans=null;p.joker=false});S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';MUS.start(S.secs);hostRender();break;
     case'reveal':S.lock=true;S.phase='count';S.wrong=autoWrong();cntAnim={i:S.i,done:false,started:false};hostRender();break;
     case'showans':S.phase='reveal';hostRender();break;
     case'mark':S.phase='mark';hostRender();break;
@@ -1162,6 +1201,6 @@ document.addEventListener('keydown',e=>{if(!edEl.hidden)return;if(!dlg.hidden){i
   if(e.key==='Enter'||e.key===' '){const p=app.querySelector('[data-primary]:not([disabled])');if(p){e.preventDefault();p.click()}}});
 const saved=load(HK);
 if(new URLSearchParams(location.search).get('join')!==null)playerInit();
-else loadCustom().catch(()=>{}).then(()=>{if(saved&&saved.code&&saved.players&&(saved.phase!=='lobby'||saved.players.length))hostInit(saved);else home()});
+else Promise.all([loadCustom().catch(()=>{}),MUS.loadFile().catch(()=>{})]).then(()=>{if(saved&&saved.code&&saved.players&&(saved.phase!=='lobby'||saved.players.length))hostInit(saved);else home()});
 }
 </script></body></html>
