@@ -801,7 +801,7 @@ function hostData(d){
     if(S.phase!=='q'||S.lock||p.joker||(p.out&&!S.keep))return;
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
-  if(cs&&cs.custom&&Q[S.i]&&['intro','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);
+  if(cs&&cs.custom&&Q[S.i]&&['intro','read','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);
     const qo=q.o||q.srt||null;o.cq={k:key,p:q.p,q:q.q,o:qo,srt:!!q.srt,ol:qo?qo.map((v,j)=>q.oh?q.oh[j]:esc(v)):null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
@@ -867,6 +867,8 @@ function introView(){const q=Q[S.i];let t='';
   <h2>${q.p===1?'Nur 1 von 100 schafft diese Frage':q.p+' von 100 schaffen diese Frage'}</h2><p class="lead" style="margin:0 auto">Noch im Spiel: <b>${active().length}</b> von ${S.players.length}</p>${t}
   <div class="row" style="margin-top:26px"><button class="go" type="button" data-act="show" data-primary>Frage zeigen</button>${S.hist.length?'<button class="sec" type="button" data-act="undo">Letzte Wertung rückgängig</button>':''}</div></div>${ladder(S.i)}`}
 const srtHtml=(q,order)=>`<div class="${optCls(q)} sortitems">`+(order||q.srt.map((_,k)=>'ABCD'[k])).map((L,n)=>{const k='ABCD'.indexOf(L);return `<div class="opt${order?' win':''}">${order?`<b class="rank">${n+1}.</b>`:''}${optIn(q,q.srt[k],k)}</div>`}).join('')+'</div>';
+function readView(){const q=Q[S.i],has=q.o||q.srt;
+  return qBody(S.i)+`<p class="lead center" style="margin:0 auto">Frage vorlesen – ${has?'die Antwortmöglichkeiten und ':''}die Zeit kommen beim nächsten Klick.</p><div class="row" style="justify-content:center"><button class="go" type="button" data-act="go" data-primary>${has?'Antworten zeigen & Zeit starten':'Zeit starten'}</button></div>${ladder(S.i)}`}
 function qView(){const q=Q[S.i],el=eligible(),done=el.filter(p=>p.ans||p.joker).length,jn=el.filter(p=>p.joker).length,rem=Math.max(0,(S.end-Date.now())/1000);
   return qBody(S.i)+(q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<div class="opt">${optIn(q,o,k)}</div>`).join('')+'</div>':q.srt?srtHtml(q):'')+
   `<div class="timer"><div class="bar${rem<=5?' low':''}" id="bar"><i id="bi" style="width:${rem/S.secs*100}%"></i></div><div class="secs" id="sx">${Math.ceil(rem)}</div></div>
@@ -915,7 +917,7 @@ function hostRender(){if(MUS.on&&!MUS.test&&!(S&&S.phase==='q'&&!S.lock))MUS.sto
   const y=scrollY,ph=S.phase,ta0=document.getElementById('notes'),taF=ta0&&document.activeElement===ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;
   if(ta0)saveNotes(ta0.value);
   document.body.classList.add('host');document.body.dataset.ph=ph;app.classList.toggle('stack',ph!=='lobby');
-  app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='q'?qView():ph==='count'?countView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
+  app.innerHTML=ph==='lobby'?lobbyView():ph==='intro'?introView():ph==='read'?readView():ph==='q'?qView():ph==='count'?countView():ph==='reveal'?revealView():ph==='mark'?markView():endView();
   if(S._ph===ph+S.i)scrollTo(0,y);else scrollTo(0,0);S._ph=ph+S.i;
   cnt.hidden=ph==='lobby';mnb.hidden=ph==='lobby';cnt.textContent=`Im Spiel: ${active().length}/${S.players.length}`;
   const qr=document.getElementById('qr');if(qr&&typeof QRCode!=='undefined'){try{new QRCode(qr,{text:joinUrl(S.code),width:200,height:200,colorDark:'#141a33',colorLight:'#ffffff'})}catch(e){}}
@@ -946,7 +948,9 @@ function hostClick(b){
     case'mustest':if(MUS.on&&MUS.test)MUS.stop();else MUS.start(20,true);hostRender();break;
     case'start':MUS.stop(true);if(!S.players.length||!startOk())return;Q=SETS[S.set].q;fresh();S.phase='intro';hostRender();break;
     case'show':try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-      S.players.forEach(p=>{p.ans=null;p.joker=false});S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';MUS.start(S.secs);hostRender();break;
+      S.players.forEach(p=>{p.ans=null;p.joker=false});S.lock=true;S.phase='read';hostRender();break;
+    case'go':if(S.phase!=='read')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+      S.lock=false;S._b=0;S.end=Date.now()+S.secs*1000;S.phase='q';MUS.start(S.secs);hostRender();break;
     case'reveal':S.lock=true;S.phase='count';S.wrong=autoWrong();cntAnim={i:S.i,done:false,started:false};hostRender();break;
     case'showans':S.phase='reveal';hostRender();break;
     case'mark':S.phase='mark';hostRender();break;
@@ -1001,6 +1005,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   if(g.ph==='lobby')return head+`<div class="center"><div class="big-ok pop">Du bist dabei!</div><p class="lead" style="margin:0 auto">Warte, bis das Spiel startet. Schon ${g.n} ${g.n===1?'Person':'Personen'} im Spiel.</p></div>`;
   if(g.ph==='end')return head+`<div class="center"><div class="pct pop" style="font-size:clamp(90px,30vw,160px)">${g.out?g.place+'.':'1<small>%</small>'}</div><div class="big-ok">${g.out?'Platz '+g.place:'Du bist im 1-%-Club!'}</div><p class="lead" style="margin:0 auto">${g.out?'Ausgeschieden bei der '+pc(g.outp)+'-Frage. ':''}Den Endstand siehst du auf dem Fernseher.</p></div>`;
   const can=!g.out||g.keep;
+  if(g.ph==='read')return head+qBody(g.i)+'<div class="card center pop"><div class="big-ok" style="color:var(--sun)">Hör gut zu!</div><p class="lead" style="margin:0 auto">Gleich erscheinen die Antwort&shy;möglichkeiten und die Zeit läuft los.</p></div>';
   if(g.ph==='intro'){const r=g.last==='ok'?'<div class="toast good">Richtig! Du bist weiter dabei.</div>':g.last==='okx'?'<div class="toast good">Richtig – hättest du gewusst!</div>':g.last==='out'?'<div class="toast">Leider falsch – du bist raus.'+(g.keep?' Du darfst aber zum Spaß weiterraten.':'')+'</div>':g.last==='wrong'?'<div class="toast">Leider falsch.</div>':g.last==='joker'?'<div class="toast good">Joker eingesetzt – du bist weiter im Spiel.</div>':'';
     const jn=g.out?'':q.p===1&&g.jl>0?'<p class="lead" style="margin:10px auto 0">Bei dieser Frage sind keine Joker erlaubt.</p>':g.jc?'<p class="lead" style="margin:10px auto 0">Du kannst bei dieser Frage einen Joker einsetzen.</p>':'';
     return head+`<div class="center">${r}<div class="pct pop" style="font-size:clamp(110px,40vw,200px)">${q.p}<small>%</small></div><h2>Gleich kommt Frage ${g.i+1}</h2><p class="lead" style="margin:0 auto">${g.out?(g.keep?'Du bist raus, rätst aber zum Spaß weiter.':'Du bist raus – schau einfach mit zu.'):'Noch im Spiel: '+g.a+' von '+g.n}</p>${jn}</div>`}
