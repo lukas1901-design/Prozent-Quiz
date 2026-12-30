@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prozent-Quiz</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Prozent-Quiz">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +21,7 @@ button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 2
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .top{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
-.logo{font-weight:900;font-size:20px;letter-spacing:-.02em}.logo b{color:var(--sun)}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}.logoimg{height:32px;width:auto;display:block}.logo b{color:var(--sun)}
 .pct,.code,.ans,.club,.logo b,.goldtxt{background:linear-gradient(180deg,#fffbe8 0%,#ffe28f 22%,#e3ab3c 47%,#9a6217 53%,#d99c2e 72%,#ffe9a6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .pct{filter:drop-shadow(0 2px 0 #c18a2a) drop-shadow(0 4px 0 #8a5a14) drop-shadow(0 7px 0 #5c3a0b) drop-shadow(0 22px 26px rgba(0,0,0,.7))}
 .code,.ans,.club{filter:drop-shadow(0 2px 0 #8a5a14) drop-shadow(0 4px 0 #5c3a0b) drop-shadow(0 10px 14px rgba(0,0,0,.6))}
@@ -160,7 +164,7 @@ textarea#notes:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
 @media(max-width:600px){.top{flex-wrap:wrap}.go{width:100%}.secs{font-size:34px}.pct{font-size:clamp(110px,40vw,200px)}}
 </style></head><body>
-<header class="top"><div class="logo">Prozent<b>-Quiz</b></div><div class="sp"></div><span class="pill" id="count" hidden></span><button class="ghost" id="menu" type="button" hidden>Hauptmenü</button><button class="ghost" id="fs" type="button" hidden>Vollbild</button>
+<header class="top"><div class="logo"><img src="logo.svg" alt="" class="logoimg"><span>Prozent<b>-Quiz</b></span></div><div class="sp"></div><span class="pill" id="count" hidden></span><button class="ghost" id="menu" type="button" hidden>Hauptmenü</button><button class="ghost" id="fs" type="button" hidden>Vollbild</button>
 <div class="dlg" id="dlg" hidden><div class="card"><h2>Zurück zum Hauptmenü?</h2><p class="lead" style="margin:0 0 20px">Das laufende Spiel wird beendet. Alle Mitspieler bleiben verbunden und landen wieder in der Lobby.</p><div class="row"><button class="go" type="button" id="dlgyes">Ja, zum Hauptmenü</button><button class="sec" type="button" id="dlgno">Weiterspielen</button></div></div></div></header>
 <main class="main" id="app"><h1>Prozent-Quiz</h1><p class="lead">Wird geladen …</p></main>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
