@@ -820,6 +820,8 @@ const MUS={cfg:Object.assign({mode:'synth',vol:.7},load('pq-music')||{}),file:nu
   stop(now){const was=this.test;this.on=false;this.test=false;clearInterval(this.timer);clearTimeout(this.tt);this.timer=null;
     if(this.el&&!this.el.paused){const a=this.el;if(now)a.pause();else{let v=a.volume;const f=setInterval(()=>{v-=.08;if(v<=0){clearInterval(f);a.pause();a.volume=MUS.cfg.vol}else a.volume=v},40)}}
     if(this.gain&&actx){const g=this.gain;try{g.gain.cancelScheduledValues(actx.currentTime);g.gain.setValueAtTime(g.gain.value,actx.currentTime);g.gain.linearRampToValueAtTime(0,actx.currentTime+(now?.03:.35))}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},600);this.gain=null}},
+  fileOn(){return this.on&&this.cfg.mode==='file'&&this.el&&!this.el.paused},
+  timeUp(){if(this.fileOn()){const a=this.el;a.loop=false;this.on=false;this.test=false;clearTimeout(this.tt);this.tt=setTimeout(()=>{if(!a.paused){let v=a.volume;const f=setInterval(()=>{v-=.08;if(v<=0){clearInterval(f);a.pause();a.volume=MUS.cfg.vol}else a.volume=v},40)}},3000)}else this.stop()},
   setVol(v){this.cfg.vol=v;this.save();if(this.el)this.el.volume=v;if(this.gain&&actx)this.gain.gain.setValueAtTime(v*.9,actx.currentTime)},
   sched(){const c=actx;if(!c||!this.gain)return;
     while(this.next<c.currentTime+.25){const el=this.next-this.t0,left=this.dur-el,hot=left<=10,st=60/(hot?138:112)/4;
@@ -838,8 +840,8 @@ const MUS={cfg:Object.assign({mode:'synth',vol:.7},load('pq-music')||{}),file:nu
 function hostTick(){if(!S||S.phase!=='q')return;
   const rem=Math.max(0,(S.end-Date.now())/1000),sx=document.getElementById('sx'),bi=document.getElementById('bi'),bar=document.getElementById('bar');
   if(sx){sx.textContent=Math.ceil(rem);bi.style.width=(rem/S.secs*100)+'%';bar.classList.toggle('low',rem<=5)}
-  const s=Math.ceil(rem);if(!S.lock&&s<=5&&s>0&&s!==S._b){S._b=s;beep(880,.12)}
-  if(!S.lock&&rem<=0){S.lock=true;MUS.stop();beep(330,.7);hostRender()}}
+  const s=Math.ceil(rem),own=MUS.fileOn();if(!S.lock&&s<=5&&s>0&&s!==S._b){S._b=s;if(!own)beep(880,.12)}
+  if(!S.lock&&rem<=0){S.lock=true;MUS.timeUp();if(!own)beep(330,.7);hostRender()}}
 function lobbyView(){
   const url=joinUrl(S.code),file=location.protocol==='file:';
   const st=net==='online'?'<div class="toast good" style="margin:0 0 6px">Bereit – Handys können beitreten</div>':net==='nolib'?'<div class="warn">Die Verbindungs-Bibliothek konnte nicht geladen werden. Ist das Gerät online?</div>':net==='slow'?'<div class="warn">Kein Nachrichtenserver erreichbar. Prüfe die Internetverbindung. <button class="sec" type="button" data-act="renet">Neu verbinden</button></div>':'<div class="note">Verbinde mit dem Server …</div>';
