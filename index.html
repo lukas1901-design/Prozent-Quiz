@@ -805,8 +805,8 @@ function hostData(d){
     if(S.phase!=='q'||S.lock||p.joker||(p.out&&!S.keep))return;
     p.ans=String(d.v??'').trim().slice(0,60)||null;hostRender()}}
 function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
-  if(cs&&cs.custom&&Q[S.i]&&['intro','read','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;if(p._cq!==key){const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);
-    const qo=q.o||q.srt||null;o.cq={k:key,p:q.p,q:q.q,o:qo,srt:!!q.srt,ol:qo?qo.map((v,j)=>q.oh?q.oh[j]:esc(v)):null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
+  if(cs&&cs.custom&&Q[S.i]&&['intro','read','q','count','reveal','mark'].includes(S.phase)){o.custom=1;o.p=Q[S.i].p;const key=cs.id+'-'+S.i;{const q=Q[S.i];const qi=safeImg((q.svg||'').replace(/^.*?src="([^"]+)".*$/,'$1')),im=[];if(qi)im.push(['q',qi]);
+    const qo=q.o||q.srt||null;o.cq={k:key,p:q.p,q:q.q,o:qo,srt:!!q.srt,ol:qo?qo.map((v,j)=>q.oh?q.oh[j]:esc(v)):null,ni:im.length,hq:!!qi};if(p._cq!==key){p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}}}
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
 const LAST=new Map();
@@ -998,8 +998,8 @@ function pData(d){if(!d||typeof d!=='object')return;lastMsg=Date.now();
   if(d.t==='err'){perr=String(d.m||'Fehler');pst='idle';G=null;pStop();pRender(true);return}
   if(d.t==='ci'){const c=PCACHE[d.k];if(!c)return;c.imgs[d.w]=safeImg(d.d);if(G&&G.custom&&(G.cq?G.cq.k:G.ck)===d.k){Q[G.i]=cq2q(c);pRender(true)}return}
   if(d.t!=='s')return;
-  if(d.custom){if(d.cq&&d.cq.k){const old=PCACHE[d.cq.k];PCACHE[d.cq.k]={...d.cq,imgs:old?old.imgs:{},t:Date.now(),tries:old?old.tries:0}}const key=d.cq?d.cq.k:d.ck,c=PCACHE[key];Q=[];Q[d.i]=c?cq2q(c):{p:d.p||0,q:'Frage wird geladen …'};
-    if(!c&&key&&PCACHE._asked!==key){PCACHE._asked=key;if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}
+  if(d.custom){if(d.cq&&d.cq.k){const old=PCACHE[d.cq.k];PCACHE[d.cq.k]={...d.cq,imgs:old?old.imgs:{},t:Date.now(),tries:old?old.tries:0}}const key=d.cq?d.cq.k:d.ck,c=PCACHE[key];Q=[];Q[d.i]=c?cq2q(c):{p:d.p||0,q:'Frage wird geladen …',loading:1};
+    if(!c&&key&&Date.now()-(PCACHE._askedT||0)>3000){PCACHE._askedT=Date.now();if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}
     if(c&&Object.values(c.imgs).filter(Boolean).length<(c.ni||0)&&Date.now()-c.t>5000&&c.tries<3){c.tries++;c.t=Date.now();if(pm)pm.pub(up(),{t:'needq',pid:P.pid})}}
   else Q=(SETS[d.set]||SETS[0]).q;if(!G||G.i!==d.i||G.ph!==d.ph)jConf=false;const f=pst!=='ok';pst='ok';perr='';G=d;if(d.ph==='q'&&!d.lock)pend=Date.now()+d.rem*1000;pRender(f)}
 function cq2q(c){const q={p:c.p,q:richSan(String(c.q||'')),svg:c.hq?(imgTag(c.imgs.q)||'<p class="note">Bild wird geladen …</p>'):null};if(Array.isArray(c.o)){if(c.srt)q.srt=c.o.map(String);else q.o=c.o.map(String);if(Array.isArray(c.ol))q.ol=c.ol.map(x=>richSan(String(x||'')))}return q}
@@ -1020,7 +1020,7 @@ function playView(){const g=G,q=Q[g.i]||Q[0];
   if(g.ph==='q'&&!g.lock&&can){
     const jb='';
     if(pSeq.k!==nk())pSeq={k:nk(),v:[]};
-    const inp=q.srt?`<div class="card seqcard"><div class="note" style="margin:0 0 8px">Tippe die Buchstaben in der richtigen Reihenfolge an</div><div class="seqslots">${q.srt.map((_,n)=>`<span class="seqslot${pSeq.v[n]?' on':''}">${pSeq.v[n]||n+1}</span>`).join('')}</div>
+    const inp=q.loading?'<div class="card center"><p class="lead" style="margin:0 auto">Einen Moment, die Frage wird geladen …</p></div>':q.srt?`<div class="card seqcard"><div class="note" style="margin:0 0 8px">Tippe die Buchstaben in der richtigen Reihenfolge an</div><div class="seqslots">${q.srt.map((_,n)=>`<span class="seqslot${pSeq.v[n]?' on':''}">${pSeq.v[n]||n+1}</span>`).join('')}</div>
       <div class="${optCls(q)}">${q.srt.map((o,k)=>{const L='ABCD'[k],u=pSeq.v.includes(L);return `<button type="button" class="opt${u?' used':''}" data-seq="${L}"${u?' disabled':''}>${optIn(q,o,k)}</button>`}).join('')}</div>
       <div class="row"><button class="sec" type="button" data-act="seqback"${pSeq.v.length?'':' disabled'}>Zurück</button><button class="go" type="button" data-act="seqsend" style="flex:1"${pSeq.v.length===q.srt.length?'':' disabled'}>${g.ans?'Reihenfolge ändern':'Reihenfolge abgeben'}</button></div></div>`
       :q.o?`<div class="${optCls(q)}">`+q.o.map((o,k)=>`<button type="button" class="opt${g.ans===o?' sel':''}" data-opt="${k}">${optIn(q,o,k)}</button>`).join('')+'</div>'
