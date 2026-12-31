@@ -792,11 +792,11 @@ function hostData(d){
     if(!p){if(S.phase!=='lobby'){toP(pid,{t:'err',m:'Das Spiel läuft schon. Bei der nächsten Runde bist du dabei.'});return}
       if(S.players.length>=60){toP(pid,{t:'err',m:'Das Spiel ist voll.'});return}
       p={id:pid,name,out:false,outAt:null,ans:null,last:null};S.players.push(p);hostRender();return}
-    p._cq=null;
+    p._cq=null;LAST.delete(pid);
     if(S.phase==='lobby'&&p.name!==name){p.name=name;hostRender();return}
     toP(pid,snap(p));if(!wasOn&&S.phase==='lobby')hostRender();return}
   const p=S.players.find(x=>x.id===pid);if(!p){toP(pid,{t:'err',m:'Du bist nicht (mehr) in diesem Spiel. Bitte neu beitreten.'});return}
-  if(d.t==='needq'){p._cq=null;toP(pid,snap(p));return}
+  if(d.t==='needq'){p._cq=null;LAST.delete(pid);toP(pid,snap(p));return}
   if(d.t==='ping'){toP(pid,snap(p));if(!wasOn&&S.phase==='lobby')hostRender();return}
   if(d.t==='joker'){
     if(S.phase!=='q'||S.lock||!jCan(p))return;
@@ -809,7 +809,8 @@ function snap(p){const rk=S.phase==='end'?rank():null,cs=SETS[S.set||0],o={};
     const qo=q.o||q.srt||null;o.cq={k:key,p:q.p,q:q.q,o:qo,srt:!!q.srt,ol:qo?qo.map((v,j)=>q.oh?q.oh[j]:esc(v)):null,ni:im.length,hq:!!qi};p._cq=key;const pid=p.id;im.forEach(([w,d],n)=>setTimeout(()=>toP(pid,{t:'ci',k:key,w,d}),80+n*120))}else o.ck=key}
   return {...o,t:'s',set:S.set||0,ph:S.phase,i:S.i,n:S.players.length,a:active().length,rem:S.phase==='q'&&!S.lock?Math.max(0,(S.end-Date.now())/1000):0,secs:S.secs,lock:S.lock,keep:S.keep,
     name:p.name,out:p.out,outp:p.out?Q[p.outAt].p:null,ans:p.ans,last:p.last,jk:!!p.joker,jl:p.out?0:jLeft(p),jc:jCan(p),place:rk?place(p):0}}
-function broadcast(){S.players.forEach(p=>toP(p.id,snap(p)))}
+const LAST=new Map();
+function broadcast(){const now=Date.now();S.players.forEach(p=>{const s=snap(p),k=JSON.stringify({...s,rem:0}),l=LAST.get(p.id);if(l&&l.k===k&&now-l.t<4000)return;LAST.set(p.id,{k,t:now});toP(p.id,s)})}
 
 /* ---------- Musik während der Bedenkzeit (nur auf dem Fernseher/Laptop) ---------- */
 const MUS={cfg:Object.assign({mode:'synth',vol:.7},load('pq-music')||{}),file:null,url:null,el:null,on:false,timer:null,gain:null,next:0,step:0,t0:0,dur:30,test:false,err:'',
